@@ -20,13 +20,13 @@ Because each agent's GUI and CLI surfaces read the same native configuration whe
 
 ```mermaid
 flowchart LR
-  A[Selected agent and scope] --> M[Read adapter manifest]
-  M --> S{Surfaces}
-  S --> CLI[CLI surface]
-  S --> GUI[GUI surface]
-  CLI --> D[One native destination tree per scope]
+  A["Selected agent and scope"] --> M["Read adapter manifest"]
+  M --> S{"Surfaces"}
+  S --> CLI["CLI surface"]
+  S --> GUI["GUI surface"]
+  CLI --> D["One native destination tree per scope"]
   GUI --> D
-  D --> W[Write or dry-run plan]
+  D --> W["Write or dry-run plan"]
 ```
 
 ## Official sources
@@ -160,12 +160,12 @@ Valid standalone Antigravity rule triggers are `always_on`, `model_decision`, `g
 
 ```mermaid
 flowchart TD
-  S[Shared + per-agent instructions] --> T{Adapter target}
-  T -->|OpenCode| O[opencode.jsonc instructions array]
-  T -->|Claude Code| CL[Generated CLAUDE.md]
-  T -->|Codex or Antigravity| A[Generated AGENTS.md]
-  T -->|Cursor| C[Generated .mdc rule with alwaysApply]
-  T -->|GitHub Copilot| H[Generated copilot-instructions.md]
+  S["Shared + per-agent instructions"] --> T{"Adapter target"}
+  T -->|"OpenCode"| O["opencode.jsonc instructions array"]
+  T -->|"Claude Code"| CL["Generated CLAUDE.md"]
+  T -->|"Codex or Antigravity"| A["Generated AGENTS.md"]
+  T -->|"Cursor"| C["Generated .mdc rule with alwaysApply"]
+  T -->|"GitHub Copilot"| H["Generated copilot-instructions.md"]
 ```
 
 ## Destination resolution

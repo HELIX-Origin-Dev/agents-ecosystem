@@ -68,11 +68,11 @@ bash scripts/install.sh --dry-run \
 
 ```mermaid
 flowchart LR
-  S[src/global and src/local] --> M[manifest and adapters/*]
-  M --> I[scripts/install.ps1 and scripts/install.sh]
-  I --> N[Native agent trees]
-  D[docs/] --> R[Canonical research]
-  R --> U[User and developer guides]
+  S["src/global and src/local"] --> M["manifest and adapters/*"]
+  M --> I["scripts/install.ps1 and scripts/install.sh"]
+  I --> N["Native agent trees"]
+  D["docs/"] --> R["Canonical research"]
+  R --> U["User and developer guides"]
 ```
 
 | Path | Purpose |

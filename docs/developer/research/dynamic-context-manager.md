@@ -53,15 +53,15 @@ Agent discovery paths and plugin formats are defined in [Agent native ecosystem 
 
 ```mermaid
 flowchart LR
-    S[Built-in host signals] --> P[Hardware profile]
-    P --> G[Native guidance and fragments]
-    G --> O[OpenCode V2 config and TUI]
-    G --> C[Claude Code status and hooks]
-    G --> X[Codex config and hooks]
-    G --> U[Cursor hooks and CLI config]
-    G --> A[Antigravity context and status]
-    G --> H[Copilot settings and hooks]
-    O --> N[Agent-native compaction remains authoritative]
+    S["Built-in host signals"] --> P["Hardware profile"]
+    P --> G["Native guidance and fragments"]
+    G --> O["OpenCode V2 config and TUI"]
+    G --> C["Claude Code status and hooks"]
+    G --> X["Codex config and hooks"]
+    G --> U["Cursor hooks and CLI config"]
+    G --> A["Antigravity context and status"]
+    G --> H["Copilot settings and hooks"]
+    O --> N["Agent-native compaction remains authoritative"]
     C --> N
     X --> N
     U --> N
@@ -95,14 +95,14 @@ No supported OpenCode plugin API returns exact current context occupancy or head
 
 ```mermaid
 flowchart LR
-    M[Context messages] --> S[Newest completed assistant step]
-    R[revert.messageID boundary] --> S
-    S --> T[Documented token fields]
-    T --> C[Current-step estimate or unknown]
-    L[Matched model limit.context] --> P[Percentage only when denominator is known]
+    M["Context messages"] --> S["Newest completed assistant step"]
+    R["revert.messageID boundary"] --> S
+    S --> T["Documented token fields"]
+    T --> C["Current-step estimate or unknown"]
+    L["Matched model limit.context"] --> P["Percentage only when denominator is known"]
     C --> P
-    I[Session cumulative tokens and cost] --> U[Lifetime accounting labels]
-    C --> ST[Server and TUI status surfaces]
+    I["Session cumulative tokens and cost"] --> U["Lifetime accounting labels"]
+    C --> ST["Server and TUI status surfaces"]
     U --> ST
 ```
 

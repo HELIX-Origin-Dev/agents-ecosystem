@@ -29,11 +29,11 @@ Contribution expectations are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```mermaid
 flowchart LR
-  F[Repository foundation] --> I[Native OS installers]
-  I --> O[Context optimization]
-  O --> A[Per-agent adapter maturity]
-  A --> G[CI, docs & governance]
-  G --> R[Release proposal after explicit declaration]
+  F["Repository foundation"] --> I["Native OS installers"]
+  I --> O["Context optimization"]
+  O --> A["Per-agent adapter maturity"]
+  A --> G["CI, docs, and governance"]
+  G --> R["Release proposal after explicit declaration"]
 ```
 
 ## Scope boundaries

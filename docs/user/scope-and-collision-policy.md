@@ -14,14 +14,14 @@ Select global scope with `--scope global` or `--global-agent`. Select local scop
 
 ```mermaid
 flowchart TD
-  A[Agent selection] --> B{global-agent or local-agent used?}
-  B -->|Yes| C[Assign scope per agent]
-  B -->|No| D[Use --scope value]
-  C --> E[Resolve native root]
+  A["Agent selection"] --> B{"global-agent or local-agent used?"}
+  B -->|"Yes"| C["Assign scope per agent"]
+  B -->|"No"| D["Use scope value"]
+  C --> E["Resolve native root"]
   D --> E
-  E --> F[Expand adapter components]
-  F --> G[Deduplicate destination paths]
-  G --> H[Plan writes]
+  E --> F["Expand adapter components"]
+  F --> G["Deduplicate destination paths"]
+  G --> H["Plan writes"]
 ```
 
 ## One install per agent and scope

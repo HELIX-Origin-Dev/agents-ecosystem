@@ -23,21 +23,21 @@ The named technologies below are representative research-backed examples, not a 
 
 ```mermaid
 flowchart LR
-  O[Official documentation] --> R[Canonical research module]
-  R --> S[Portable skills]
-  R --> I[Neutral instructions and rules]
-  R --> T[Reusable templates]
-  R --> H[Shell strategies]
-  S --> M[Manifest component mappings]
+  O["Official documentation"] --> R["Canonical research module"]
+  R --> S["Portable skills"]
+  R --> I["Neutral instructions and rules"]
+  R --> T["Reusable templates"]
+  R --> H["Shell strategies"]
+  S --> M["Manifest component mappings"]
   I --> M
   T --> M
   H --> M
-  M --> A1[OpenCode native tree]
-  M --> A2[Claude Code plugin bundle]
-  M --> A3[Codex plugin bundle]
-  M --> A4[Cursor plugin bundle]
-  M --> A5[Antigravity plugin bundle]
-  M --> A6[GitHub Copilot plugin bundle]
+  M --> A1["OpenCode native tree"]
+  M --> A2["Claude Code native tree"]
+  M --> A3["Codex native tree"]
+  M --> A4["Cursor native tree"]
+  M --> A5["Antigravity native plugin"]
+  M --> A6["GitHub Copilot native tree"]
 ```
 
 Canonical assets stay agent-neutral. Adapter fragments add the frontmatter, file extensions, and destination paths required by each agent. This preserves one source of truth while producing native layouts.

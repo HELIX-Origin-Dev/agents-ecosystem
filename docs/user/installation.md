@@ -67,18 +67,18 @@ GUI and CLI surfaces are reported for validation but are not installed twice. Th
 
 ```mermaid
 flowchart TD
-  A[Parse flags or interactive chooser] --> B[Validate agent IDs and scopes]
-  B --> C[Load manifests]
-  C --> D[Resolve destination roots]
-  D --> E[Expand components and exclude unsafe paths]
-  E --> F[Deduplicate destinations per scope]
-  F --> G{Dry run?}
-  G -->|Yes| H[Print plan and exit]
-  G -->|No| I{Existing changed file?}
-  I -->|No| J[Write or skip unchanged]
-  I -->|Yes and Force| K[Back up then overwrite]
-  I -->|Yes and no Force| L[Skip without backup]
-  J --> M[Print summary]
+  A["Parse flags or interactive chooser"] --> B["Validate agent IDs and scopes"]
+  B --> C["Load manifests"]
+  C --> D["Resolve destination roots"]
+  D --> E["Expand components and exclude unsafe paths"]
+  E --> F["Deduplicate destinations per scope"]
+  F --> G{"Dry run?"}
+  G -->|"Yes"| H["Print plan and exit"]
+  G -->|"No"| I{"Existing changed file?"}
+  I -->|"No"| J["Write or skip unchanged"]
+  I -->|"Yes and Force"| K["Back up then overwrite"]
+  I -->|"Yes and no Force"| L["Skip without backup"]
+  J --> M["Print summary"]
   K --> M
   L --> M
 ```

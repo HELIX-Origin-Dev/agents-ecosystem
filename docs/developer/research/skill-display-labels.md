@@ -17,11 +17,11 @@ Canonical sources are written in OpenCode's supported format. That makes Title C
 
 ```mermaid
 flowchart LR
-  C[Canonical SKILL.md with Title Case name] --> I[Installer transform selection]
-  I --> O[OpenCode copy: Title Case retained]
-  I --> N[Non-OpenCode skill-name transform: lowercase kebab-case]
-  O --> OD[Path-derived skill ID]
-  N --> ND[Parent directory remains skill ID]
+  C["Canonical SKILL.md with Title Case name"] --> I["Installer transform selection"]
+  I --> O["OpenCode copy: Title Case retained"]
+  I --> N["Non-OpenCode skill-name transform: lowercase kebab-case"]
+  O --> OD["Path-derived skill ID"]
+  N --> ND["Parent directory remains skill ID"]
 ```
 
 ## Agent support matrix

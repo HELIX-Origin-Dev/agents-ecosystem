@@ -23,18 +23,18 @@ This repository keeps one canonical source of truth and renders it into native a
 
 ```mermaid
 flowchart LR
-  G[src/global] --> M[manifest/assets.json]
-  L[src/local] --> M
-  M --> I[scripts/install.ps1 and scripts/install.sh]
-  S[manifest/scopes.json] --> I
-  A[adapters/*/manifest.json] --> I
-  N[adapters/*/global and local configs, instructions, skills] --> I
-  I --> O1[OpenCode native tree]
-  I --> O2[Claude Code native tree]
-  I --> O3[Codex native tree]
-  I --> O4[Cursor native tree]
-  I --> O5[Antigravity native tree]
-  I --> O6[GitHub Copilot native tree]
+  G["src/global"] --> M["manifest/assets.json"]
+  L["src/local"] --> M
+  M --> I["scripts/install.ps1 and scripts/install.sh"]
+  S["manifest/scopes.json"] --> I
+  A["adapters/*/manifest.json"] --> I
+  N["adapters/*/global and local configs, instructions, skills"] --> I
+  I --> O1["OpenCode native tree"]
+  I --> O2["Claude Code native tree"]
+  I --> O3["Codex native tree"]
+  I --> O4["Cursor native tree"]
+  I --> O5["Antigravity native tree"]
+  I --> O6["GitHub Copilot native tree"]
 ```
 
 ## Canonical source tree
@@ -82,7 +82,7 @@ See [Adapter authoring](adapter-authoring.md) for the schema and extension steps
 ```mermaid
 sequenceDiagram
   participant U as User
-  participant CLI as install.ps1 / install.sh
+  participant CLI as Installer
   participant M as Manifests
   participant FS as Filesystem
   U->>CLI: flags or interactive chooser
@@ -94,9 +94,9 @@ sequenceDiagram
   alt dry-run
     CLI->>U: print plan
   else real install
-    CLI->>FS: create backups
-    CLI->>FS: skip or overwrite based on --force
-    CLI->>FS: write canonical or generated content
+    CLI->>FS: skip unchanged or existing files by default
+    CLI->>FS: back up and overwrite when Force is set
+    CLI->>FS: write new or updated content atomically
     CLI->>U: print summary
   end
 ```
