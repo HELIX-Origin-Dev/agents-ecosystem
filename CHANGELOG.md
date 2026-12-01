@@ -11,7 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Native OS installers: PowerShell 7.x (`scripts/install.ps1`) for Windows and Bash (`scripts/install.sh`) for macOS and Linux, removing the Node.js requirement for installation.
 - Dedicated per-agent `instructions/`, `skills/`, and `local/` folders under `adapters/<agent>/` for Claude Code, Codex, Cursor, Google Antigravity, GitHub Copilot, and OpenCode V2, including tailored config skills for each agent.
 - Portable installer transforms (`opencode-config`, `antigravity-rule`, `agent-file`, `copilot-agent`, `copilot-prompt`) and multi-source component arrays.
-- Automated CI validation workflow (`.github/workflows/validate.yml`) testing both the PowerShell 7 and Bash installers on Windows and Linux.
+- Unified CI workflow (`.github/workflows/ci.yml`) running PowerShell 7 (`PSScriptAnalyzer`, AST checks, manifest/orphan/skill validation, isolated behavioral tests, and Markdown link checks) and Bash (`bash -n`, `ShellCheck`, and isolated 6-agent end-to-end install tests) on `windows-latest` and `ubuntu-latest`.
+- Tag-triggered release packaging workflow (`.github/workflows/release.yml`) producing `agents-ecosystem-<tag>.zip`, SHA-256 checksums, and changelog-backed GitHub Releases with dry-run dispatch support.
+- Split GitHub repository rulesets (`branch-safety`, `ci-checks`, `copilot-review`, `pr-reviews`, `release-tags`, `signed-commits`) aligned with sibling `HELIX-Origin-Dev` repositories.
 - `.gitattributes` enforcing LF line endings for `*.sh` and CRLF for `*.ps1`.
 
 ### Changed
@@ -27,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Removed the per-step `ctx.session.hook("context")` system-prompt injection from DCM (`index.ts`) that mutated the system prompt every turn and invalidated provider prompt caching.
 - Fixed DCM `resolveGlobalConfigPath()` to honor `OPENCODE_CONFIG_HOME`, excluded ephemeral reasoning tokens from current-step context estimates, cached hardware profile in TUI rendering, pruned old config backups to the latest 5, and removed the duplicate `dcm.usage` tool schema and dead helper code.
+- Fixed DCM JSONC config reader and surgical updater (`index.ts`) brace-depth off-by-one and single-line `keep` object bugs using reverse-ordered character-offset edits.
+- Fixed Bash installer (`scripts/install.sh`) single-file delimiter collapsing, subshell exit-code swallowing, and macOS Bash 3.2 `set -u` empty-array edge cases; fixed PowerShell 7 installer (`scripts/install.ps1`) `StrictMode` single-element array unrolling, relative `-Project` path resolution, and skill `name:` presence checks.
 - Fixed adapter discovery paths across agents: Claude Code (`CLAUDE.md` and direct `skills/`, `agents/`, `commands/`), Codex (`<project>/AGENTS.md` and `skills/`), Cursor (`.cursor/rules/*.mdc` with `alwaysApply: true` and `~/.cursor/skills/`), Antigravity (`plugins/agent-ecosystem/plugin.json` and `rules/AGENTS.md`), and GitHub Copilot (`~/.copilot/` and `.github/` with `copilot-instructions.md`, `*.agent.md`, and `*.prompt.md`).
 - Fixed installer skip mode so unchanged/skipped files no longer write `.agent-ecosystem.bak-*` backup files, skipped `.gitkeep` placeholders and empty local instruction stubs, and added `*.agent-ecosystem.bak-*` to `.gitignore`.
 

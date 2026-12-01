@@ -93,18 +93,18 @@ adapters/<agent-id>/
 
 This is a shape example only. A real adapter must use the agent's documented native paths and manifest format.
 
-## Native fragment rules
+## Native layout summary
 
-| Agent | Required native fragment |
+| Agent | Native global targets |
 |---|---|
-| OpenCode V2 | `plugins.json` declaring CLI packages, GUI export, and local plugin directories. No `plugin.json`. |
-| Claude Code | `.claude-plugin/plugin.json` with component paths. |
-| Codex | Root `plugin.json` with skill components. |
-| Cursor | `.cursor-plugin/plugin.json` with skills, agents, commands, and rules. |
-| Antigravity | `.antigravity-plugin/plugin.json` with `$schema`, required `name`, and component paths. |
-| GitHub Copilot | Native Agent Plugin `plugin.json`, fixed `skills/NAME/SKILL.md`, root `mcp.json`, and `com.github.copilot/` extension files. |
+| OpenCode V2 | `opencode.jsonc`, `cli.json`, `opencode-standards.md`, `shell-strategies.md`, `instructions/`, `skills/`, `agents/`, `commands/`, `templates/`, and `plugins/dynamic-context-manager/`. |
+| Claude Code | `CLAUDE.md` plus direct `skills/`, `agents/`, `commands/`, and `templates/` under `~/.claude/`. |
+| Codex | `AGENTS.md`, `config.toml`, and `skills/` under `$CODEX_HOME` (project instructions go to `<project>/AGENTS.md`). |
+| Cursor | `~/.cursor/skills/` plus `~/.cursor/plugins/local/agent-ecosystem/` (`.cursor-plugin/plugin.json`, `rules/*.mdc`, `agents/`, `commands/`). |
+| Antigravity | `~/.gemini/config/plugins/agent-ecosystem/` with closed-schema `plugin.json`, `rules/AGENTS.md`, and `skills/`. |
+| GitHub Copilot | `$COPILOT_HOME/` (`copilot-instructions.md`, `skills/`, `agents/*.agent.md`, `prompts/*.prompt.md`, `hooks/hooks.json`); local targets live under `.github/`. |
 
-Antigravity rule fragments must include YAML frontmatter with a valid `trigger` value. Copilot internal `config.json` and installed-plugin state are read-only sources, not fragment targets. Invalid or missing triggers cause discovery failure.
+Standalone Antigravity rules under `rules/` (other than `AGENTS.md`/`GEMINI.md`) require YAML frontmatter with a valid `trigger` value. Copilot internal `config.json` and installed-plugin state are read-only sources, not installer targets.
 
 ## Surface handling
 

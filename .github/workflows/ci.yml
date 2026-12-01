@@ -1,0 +1,275 @@
+name: CI Validation & Tests
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  powershell-ci:
+    name: PowerShell 7 Installer, Lint & Docs
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Verify PowerShell 7 syntax & #Requires directive
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ScriptPath = (Resolve-Path "scripts/install.ps1").Path
+          $Tokens = $null; $Errors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile($ScriptPath, [ref]$Tokens, [ref]$Errors)
+          if ($Errors.Count -gt 0) {
+            $Msg = ($Errors | ForEach-Object { "L$($_.Extent.StartLineNumber): $($_.Message)" }) -join "; "
+            throw "Syntax error in scripts/install.ps1: $Msg"
+          }
+          $HeaderLines = Get-Content -LiteralPath $ScriptPath -TotalCount 2
+          if (-not ($HeaderLines | Where-Object { $_.Trim() -eq "#Requires -Version 7.0" })) {
+            throw "scripts/install.ps1 must declare '#Requires -Version 7.0'."
+          }
+          Write-Host "[PASS] PowerShell 7 AST syntax & #Requires verified."
+
+      - name: Run PSScriptAnalyzer (Error severity)
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) {
+            Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force -ErrorAction Stop
+          }
+          $Findings = Invoke-ScriptAnalyzer -Path ".\scripts\install.ps1" -Severity Error
+          if ($Findings -and $Findings.Count -gt 0) {
+            $Findings | Format-Table -AutoSize
+            throw "PSScriptAnalyzer reported $($Findings.Count) Error-level issue(s)."
+          }
+          Write-Host "[PASS] PSScriptAnalyzer found 0 Error-level issues."
+
+      - name: Validate JSON manifests, adapter sources, orphans & skills
+        run: |
+          $ErrorActionPreference = "Stop"
+          $RepoRoot = (Resolve-Path ".").Path
+
+          Get-ChildItem manifest,adapters,packages -Recurse -File -Filter *.json | ForEach-Object {
+            $null = Get-Content -LiteralPath $_.FullName -Raw -Encoding utf8 | ConvertFrom-Json
+          }
+
+          $Referenced = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+          Get-ChildItem adapters\*\manifest.json | ForEach-Object {
+            $M = Get-Content -LiteralPath $_.FullName -Raw -Encoding utf8 | ConvertFrom-Json
+            foreach ($Sc in @("global", "local")) {
+              foreach ($C in $M.scopes.$Sc.components) {
+                $Srcs = if ($C.source -is [System.Array]) { $C.source } else { @($C.source) }
+                foreach ($S in $Srcs) {
+                  $null = $Referenced.Add($S.Replace("\", "/"))
+                  if (-not (Test-Path -LiteralPath $S)) {
+                    throw "Missing source '$S' in $($M.id)/$Sc/$($C.id)"
+                  }
+                }
+              }
+            }
+          }
+
+          Get-ChildItem adapters -Recurse -File | Where-Object { $_.Name -ne "manifest.json" -and $_.Name -ne ".gitkeep" } | ForEach-Object {
+            $Rel = [System.IO.Path]::GetRelativePath($RepoRoot, $_.FullName).Replace("\", "/")
+            $Used = $false
+            foreach ($R in $Referenced) {
+              if ($Rel -eq $R -or $Rel.StartsWith("$R/")) { $Used = $true; break }
+            }
+            if (-not $Used) { throw "Orphaned adapter file not referenced in any manifest.json: $Rel" }
+          }
+
+          $Skills = Get-ChildItem src\global\skills,adapters\*\global\skills -Recurse -Filter SKILL.md
+          foreach ($Sk in $Skills) {
+            $Txt = Get-Content -LiteralPath $Sk.FullName -Raw -Encoding utf8
+            if ($Txt -notmatch '(?sm)^---\r?\n.*?^name:\s*\S+.*?^description:\s*\S+.*?\r?\n---') {
+              throw "Invalid SKILL.md frontmatter: $($Sk.FullName)"
+            }
+          }
+
+          if ([System.IO.File]::ReadAllBytes((Resolve-Path "scripts/install.sh").Path) -contains 13) {
+            throw "scripts/install.sh must use LF line endings (CR byte detected)."
+          }
+
+          Write-Host "[PASS] Manifests, sources, orphans, $($Skills.Count) skills, and install.sh LF verified."
+
+      - name: Run PowerShell 7 installer dry-run & behavioral tests
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          pwsh -NoProfile -File scripts/install.ps1 -Help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "-Help exited with $LASTEXITCODE" }
+
+          pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -Scope global | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Global dry-run exited with $LASTEXITCODE" }
+
+          pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -Scope local -Project ./example-project | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Local dry-run exited with $LASTEXITCODE" }
+
+          pwsh -NoProfile -File scripts/install.ps1 -DryRun -GlobalAgent opencode,claude-code,codex -LocalAgent cursor,antigravity,github-copilot -Project ./example-project | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Mixed dry-run exited with $LASTEXITCODE" }
+
+          # Negative tests
+          pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent opencode,nonexistent -Scope global 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "Unknown agent ID should have failed." }
+
+          pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -GlobalAgent opencode 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "Combining -Agent and -GlobalAgent should have failed." }
+
+          # End-to-end install into isolated env-var roots (opencode, codex, github-copilot)
+          $Tmp = Join-Path $env:RUNNER_TEMP "ae-ps-test"
+          if (Test-Path $Tmp) { Remove-Item $Tmp -Recurse -Force }
+          $env:OPENCODE_CONFIG_HOME = Join-Path $Tmp "opencode"
+          $env:CODEX_HOME           = Join-Path $Tmp "codex"
+          $env:COPILOT_HOME         = Join-Path $Tmp "copilot"
+
+          pwsh -NoProfile -File scripts/install.ps1 -Agent opencode,codex,github-copilot -Scope global | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Isolated install exited with $LASTEXITCODE" }
+
+          foreach ($Expected in @(
+            (Join-Path $env:OPENCODE_CONFIG_HOME "opencode.jsonc"),
+            (Join-Path $env:OPENCODE_CONFIG_HOME "opencode-standards.md"),
+            (Join-Path $env:OPENCODE_CONFIG_HOME "plugins\dynamic-context-manager\index.ts"),
+            (Join-Path $env:CODEX_HOME "AGENTS.md"),
+            (Join-Path $env:CODEX_HOME "skills\codex-config\SKILL.md"),
+            (Join-Path $env:COPILOT_HOME "copilot-instructions.md"),
+            (Join-Path $env:COPILOT_HOME "agents\local-reviewer.agent.md"),
+            (Join-Path $env:COPILOT_HOME "prompts\research.prompt.md")
+          )) {
+            if (-not (Test-Path -LiteralPath $Expected -PathType Leaf)) {
+              throw "Expected installed file missing: $Expected"
+            }
+          }
+
+          # Verify skip does not write backup, and -Force backs up and overwrites
+          $CodexAgents = Join-Path $env:CODEX_HOME "AGENTS.md"
+          Add-Content -LiteralPath $CodexAgents -Value "`n# custom edit"
+          pwsh -NoProfile -File scripts/install.ps1 -Agent codex -Scope global | Out-Null
+          if ((Get-ChildItem $env:CODEX_HOME -Filter "*.agent-ecosystem.bak-*").Count -ne 0) {
+            throw "Skip mode should not create backup files."
+          }
+
+          pwsh -NoProfile -File scripts/install.ps1 -Agent codex -Scope global -Force | Out-Null
+          if ((Get-ChildItem $env:CODEX_HOME -Filter "*.agent-ecosystem.bak-*").Count -ne 1) {
+            throw "-Force mode should create exactly one backup before overwriting."
+          }
+
+          Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
+          Write-Host "[PASS] PowerShell 7 dry-run, negative, skip, and force-backup tests passed."
+
+      - name: Verify Markdown documentation links
+        run: |
+          $ErrorActionPreference = "Stop"
+          $MdFiles = Get-ChildItem -Recurse -Filter "*.md" -File
+          $Broken  = @()
+          foreach ($F in $MdFiles) {
+            $Text = Get-Content -LiteralPath $F.FullName -Raw -Encoding utf8
+            foreach ($M in [regex]::Matches($Text, '\[[^\]]+\]\(([^)#]+)(#[^)]*)?\)')) {
+              $Href = $M.Groups[1].Value.Trim()
+              if ([string]::IsNullOrWhiteSpace($Href) -or $Href -match '^(https?:|mailto:|conversation:|file:)') { continue }
+              $Resolved = Join-Path $F.DirectoryName $Href
+              if (-not (Test-Path -LiteralPath $Resolved)) {
+                $Broken += "$($F.FullName) -> $Href"
+              }
+            }
+          }
+          if ($Broken.Count -gt 0) {
+            throw ("Broken relative Markdown links:`n" + ($Broken -join "`n"))
+          }
+          Write-Host "[PASS] Checked $($MdFiles.Count) Markdown files: 0 broken relative links."
+
+  bash-ci:
+    name: Bash Installer & Manifest Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Check Bash syntax & ShellCheck (error severity)
+        run: |
+          bash -n scripts/install.sh
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck -S error scripts/install.sh
+          fi
+
+      - name: Run Bash installer dry-run & end-to-end behavioral tests
+        run: |
+          set -euo pipefail
+
+          bash scripts/install.sh --help >/dev/null
+          bash scripts/install.sh --dry-run --agent all --scope global >/dev/null
+          bash scripts/install.sh --dry-run --agent all --scope local --project ./example-project >/dev/null
+          bash scripts/install.sh --dry-run --global-agent opencode,claude-code,codex --local-agent cursor,antigravity,github-copilot --project ./example-project >/dev/null
+
+          # Negative tests
+          if bash scripts/install.sh --dry-run --agent opencode,nonexistent --scope global 2>/dev/null; then
+            echo "Unknown agent ID should have failed." >&2
+            exit 1
+          fi
+          if bash scripts/install.sh --dry-run --agent all --global-agent opencode 2>/dev/null; then
+            echo "Combining --agent and --global-agent should have failed." >&2
+            exit 1
+          fi
+
+          # End-to-end install into isolated HOME across all 6 agents
+          TMP_HOME="$(mktemp -d)"
+          trap 'rm -rf "$TMP_HOME"' EXIT
+          HOME="$TMP_HOME" bash scripts/install.sh --agent all --scope global >/dev/null
+
+          for expected in \
+            "$TMP_HOME/.gemini/config/plugins/agent-ecosystem/plugin.json" \
+            "$TMP_HOME/.gemini/config/plugins/agent-ecosystem/rules/AGENTS.md" \
+            "$TMP_HOME/.gemini/config/plugins/agent-ecosystem/skills/antigravity-config/SKILL.md" \
+            "$TMP_HOME/.claude/CLAUDE.md" \
+            "$TMP_HOME/.claude/skills/claude-code-config/SKILL.md" \
+            "$TMP_HOME/.claude/agents/local-reviewer.md" \
+            "$TMP_HOME/.codex/AGENTS.md" \
+            "$TMP_HOME/.codex/skills/codex-config/SKILL.md" \
+            "$TMP_HOME/.cursor/skills/cursor-config/SKILL.md" \
+            "$TMP_HOME/.cursor/plugins/local/agent-ecosystem/rules/portable-instructions.mdc" \
+            "$TMP_HOME/.copilot/copilot-instructions.md" \
+            "$TMP_HOME/.copilot/agents/local-reviewer.agent.md" \
+            "$TMP_HOME/.copilot/prompts/research.prompt.md" \
+            "$TMP_HOME/.config/opencode/opencode.jsonc" \
+            "$TMP_HOME/.config/opencode/plugins/dynamic-context-manager/index.ts"
+          do
+            if [[ ! -f "$expected" ]]; then
+              echo "Expected installed file missing: $expected" >&2
+              exit 1
+            fi
+          done
+
+          # Verify lowercase skill-name rewrite for non-OpenCode and Title Case retention for OpenCode
+          grep -q '^name: antigravity-config$' "$TMP_HOME/.gemini/config/plugins/agent-ecosystem/skills/antigravity-config/SKILL.md"
+          grep -q '^name: claude-code-config$' "$TMP_HOME/.claude/skills/claude-code-config/SKILL.md"
+          grep -q '^name: OpenCode Local Config$' "$TMP_HOME/.config/opencode/skills/opencode-local-config/SKILL.md"
+          grep -q '^alwaysApply: true$' "$TMP_HOME/.cursor/plugins/local/agent-ecosystem/rules/portable-instructions.mdc"
+
+          # Verify skip does not create backups, and --force creates backup + overwrites
+          printf '\n# custom edit\n' >> "$TMP_HOME/.claude/CLAUDE.md"
+          HOME="$TMP_HOME" bash scripts/install.sh --agent claude-code --scope global >/dev/null
+          if ls "$TMP_HOME/.claude/CLAUDE.md.agent-ecosystem.bak-"* >/dev/null 2>&1; then
+            echo "Skip mode should not create backup files." >&2
+            exit 1
+          fi
+
+          HOME="$TMP_HOME" bash scripts/install.sh --agent claude-code --scope global --force >/dev/null
+          if ! ls "$TMP_HOME/.claude/CLAUDE.md.agent-ecosystem.bak-"* >/dev/null 2>&1; then
+            echo "--force mode should create a backup before overwriting." >&2
+            exit 1
+          fi
+
+          echo "[PASS] Bash syntax, ShellCheck, dry-run, end-to-end 6-agent install, skip, and force-backup tests passed."

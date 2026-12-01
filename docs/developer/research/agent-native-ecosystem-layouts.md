@@ -103,24 +103,24 @@ OpenCode Desktop GUI plugins use the experimental `./gui-experimental` package e
 
 | Scope | Native destination | Canonical input | Notes |
 |---|---|---|---|
-| Global | `~/.claude/AGENTS.md` | All canonical instructions | Generated once; all surfaces read the same global tree. |
-| Global | `~/.claude/skills/` | `skills/` | Personal skills. |
-| Global | `~/.claude/agents/` | `agents/` | Personal subagents. |
-| Global | `~/.claude/commands/` | `commands/` | Personal commands. |
-| Global | `~/.claude/plugins/agent-ecosystem/.claude-plugin/plugin.json` | Adapter plugin manifest | Declares bundled components. |
-| Local | `<project>/.claude/` | Local canonical folders plus generated `AGENTS.md` | Project skills, agents, commands, and plugin manifest. |
+| Global | `~/.claude/CLAUDE.md` | Shared + `adapters/claude-code/global/instructions` | Generated once; all surfaces read the same global tree. |
+| Global | `~/.claude/skills/` | Shared + `adapters/claude-code/global/skills` | Personal skills with lowercase kebab-case `name:`. |
+| Global | `~/.claude/agents/` | `src/global/agents` (`agent-file` transform) | Personal subagents with portable frontmatter. |
+| Global | `~/.claude/commands/` | `src/global/commands` | Personal slash commands. |
+| Global | `~/.claude/templates/` | `src/global/templates` | Reusable templates. |
+| Local | `<project>/.claude/` | Local instructions (`CLAUDE.md`), skills, agents, commands, templates | Emitted only when local assets exist. |
 
-CLI, Desktop, VS Code, and JetBrains share the underlying engine and the same user-local configuration. The installer therefore writes a single global tree and a single project tree.
+CLI, Desktop, VS Code, and JetBrains share the underlying engine and the same user-local configuration. Installing directly under `~/.claude/{CLAUDE.md,skills,agents,commands}` ensures native discovery without requiring marketplace registration.
 
 ### Codex
 
 | Scope | Native destination | Canonical input | Notes |
 |---|---|---|---|
-| Global | `<codex-home>/AGENTS.md` | All canonical instructions | `<codex-home>` is `~/.codex` unless `CODEX_HOME` is set. |
-| Global | `<codex-home>/config.toml` | Adapter template | Minimal native config; relocation is resolved at install time and never hardcoded into tracked assets. |
-| Global | `<codex-home>/plugins/agent-ecosystem/plugin.json` | Adapter plugin manifest | Plugin root manifest; skill components are copied beside it. |
-| Global | `<codex-home>/plugins/agent-ecosystem/skills/` | `skills/` | Portable Agent Skills. |
-| Local | `<project>/.codex/` | Local canonical folders and generated `AGENTS.md` | Project-local instruction and component tree. |
+| Global | `<codex-home>/AGENTS.md` | Shared + `adapters/codex/global/instructions` | `<codex-home>` is `~/.codex` unless `CODEX_HOME` is set. |
+| Global | `<codex-home>/config.toml` | `adapters/codex/global/config.toml` | Minimal native config; relocation is resolved at install time and never hardcoded. |
+| Global | `<codex-home>/skills/` | Shared + `adapters/codex/global/skills` | Direct native Agent Skills discovery. |
+| Local | `<project>/AGENTS.md` | Local instructions (when present) | Codex discovers project `AGENTS.md` from the project root, not inside `.codex/`. |
+| Local | `<project>/.codex/skills/` | Local skills (when present) | Project-local Agent Skills. |
 
 Codex CLI, App, and IDE surfaces share the configured Codex home. The installer resolves `CODEX_HOME` at run time.
 
@@ -128,49 +128,44 @@ Codex CLI, App, and IDE surfaces share the configured Codex home. The installer 
 
 | Scope | Native destination | Canonical input | Notes |
 |---|---|---|---|
-| Global | `~/.cursor/skills/` | `skills/` | Also discoverable through `~/.agents/skills/`; the installer chooses one canonical global destination to avoid duplication. |
-| Global | `~/.cursor/plugins/local/agent-ecosystem/.cursor-plugin/plugin.json` | Adapter plugin manifest | Local plugin development location. |
-| Local | `<project>/.cursor/rules/*.mdc` | Canonical instructions | Project rules in native Cursor rule format. |
-| Local | `<project>/.cursor/skills/` | `skills/` | Project Agent Skills. |
-| Local | `<project>/.cursor/agents/` | `agents/` | Project agents. |
-| Local | `<project>/.cursor/commands/` | `commands/` | Project commands. |
+| Global | `~/.cursor/skills/` | Shared + `adapters/cursor/global/skills` | Direct global Agent Skills discovery. |
+| Global | `~/.cursor/plugins/local/agent-ecosystem/` | `.cursor-plugin/plugin.json`, `rules/portable-instructions.mdc`, `agents/`, `commands/` | Local development plugin with `alwaysApply: true` rule and portable agents. |
+| Local | `<project>/.cursor/rules/portable-instructions.mdc` | Local instructions (when present) | Project rules in `.mdc` format (`alwaysApply: true`). |
+| Local | `<project>/.cursor/skills/`, `agents/`, `commands/` | Local skills, agents, commands | Emitted only when local assets exist. |
 
-Cursor user rules are managed in the Customize UI rather than a documented file path, so the installer does not silently create them at global scope. Project rules use `.mdc` files.
+Cursor user rules are managed in the Customize UI rather than a documented file path, while local plugins and `.cursor/rules/*.mdc` provide file-managed rules.
 
 ### Google Antigravity
 
 | Scope | Native destination | Canonical input | Notes |
 |---|---|---|---|
-| Global | `~/.gemini/config/rules/*.md` | Canonical instructions converted to rules | Each rule requires YAML frontmatter with a valid `trigger`. |
-| Global | `~/.gemini/config/skills/` | `skills/` | Personal scope shared by App and CLI. |
-| Global | `~/.gemini/config/plugins/agent-ecosystem/.antigravity-plugin/plugin.json` | Adapter plugin manifest | `$schema` and `name` are required; keys are case-sensitive. |
-| Local | `<project>/.agents/rules/*.md` | Canonical instructions converted to rules | Workspace scope shared by App and CLI. |
-| Local | `<project>/.agents/skills/` | `skills/` | Workspace skills. |
-| Local | `<project>/.agents/agents/` | `agents/` | Workspace agents. |
-| Local | `<project>/.agents/plugins/agent-ecosystem/.antigravity-plugin/plugin.json` | Adapter plugin manifest | Local plugin manifest. |
+| Global | `~/.gemini/config/plugins/agent-ecosystem/plugin.json` | `adapters/antigravity/global/plugin.json` | Native plugin manifest (`name` only; closed schema). |
+| Global | `~/.gemini/config/plugins/agent-ecosystem/rules/AGENTS.md` | Shared + `adapters/antigravity/global/instructions` | Consolidated always-on plugin rules, kept well below the 24,000-byte per-file cap. |
+| Global | `~/.gemini/config/plugins/agent-ecosystem/skills/` | Shared + `adapters/antigravity/global/skills` | Personal skills with lowercase kebab-case `name:`. |
+| Local | `<project>/.agents/rules/AGENTS.md` | Local instructions (when present) | Workspace rules shared by App, CLI, and IDE. |
+| Local | `<project>/.agents/skills/` | Local skills (when present) | Workspace skills. |
 
-Valid Antigravity rule triggers are `model_decision`, `always_on`, `glob`, and `manual`. The installer defaults generated rules to `model_decision` unless an adapter declares otherwise.
+Valid standalone Antigravity rule triggers are `always_on`, `model_decision`, `glob`, and `manual` (`antigravity-rule` defaults to `always_on` unless an adapter specifies `trigger`). Inside native plugins, `rules/AGENTS.md` is always active without frontmatter.
 
 ### GitHub Copilot
 
 | Scope | Native destination | Canonical input | Notes |
 |---|---|---|---|
-| Global | `COPILOT_HOME/settings.json` | Adapter settings fragment | JSONC settings snippet; merged only as a fragment. |
-| Global | `COPILOT_HOME/agents/`, `COPILOT_HOME/skills/`, `COPILOT_HOME/hooks/`, `COPILOT_HOME/instructions/` | Matching canonical folders | Documented personal configuration directories. |
+| Global | `COPILOT_HOME/copilot-instructions.md` | Shared + `adapters/github-copilot/global/instructions` | Global instructions across repositories. |
+| Global | `COPILOT_HOME/skills/`, `agents/*.agent.md`, `prompts/*.prompt.md`, `hooks/hooks.json` | Shared + Copilot adapter assets | Documented personal configuration directories with `.agent.md` / `.prompt.md` transforms. |
 | Local | `<project>/.github/copilot-instructions.md` | Local instructions (when present) | Repository-wide Copilot instructions. |
 | Local | `<project>/.github/{skills,agents,prompts}` | Local skills, `*.agent.md`, `*.prompt.md` | Native repository Copilot customizations; internal `config.json` and personal overrides are never written. |
-| Plugin | `plugin.json`, `skills/NAME/SKILL.md`, `mcp.json`, `com.github.copilot/` | Adapter plugin fragments | Native Agent Plugin layout only; no fabricated component arrays. |
 
 `COPILOT_HOME` defaults to `~/.copilot` and relocates the CLI config home. Personal configuration takes precedence over repository-local configuration. Copilot internal `config.json` and installed-plugin state are read-only sources and are never installer destinations; see [GitHub Copilot native adapter](github-copilot-native-adapter.md).
 
 ```mermaid
 flowchart TD
-  S[Canonical instruction Markdown] --> T{Adapter target}
-  T -->|OpenCode| O[Config instructions array]
-  T -->|Claude or Codex| A[Generated AGENTS.md]
-  T -->|Cursor local| C[Generated .mdc rule]
-  T -->|Antigravity| G[Markdown rule with YAML trigger frontmatter]
-  T -->|GitHub Copilot| H[Copilot instruction fragment]
+  S[Shared + per-agent instructions] --> T{Adapter target}
+  T -->|OpenCode| O[opencode.jsonc instructions array]
+  T -->|Claude Code| CL[Generated CLAUDE.md]
+  T -->|Codex or Antigravity| A[Generated AGENTS.md]
+  T -->|Cursor| C[Generated .mdc rule with alwaysApply]
+  T -->|GitHub Copilot| H[Generated copilot-instructions.md]
 ```
 
 ## Destination resolution

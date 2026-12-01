@@ -15,6 +15,6 @@ The repository restores a canonical agent ecosystem into native layouts for Open
 
 ## Boundaries
 
-- The installer previews writes with `--dry-run` and excludes credential-bearing files before any read or copy.
+- The native installers (`scripts/install.ps1` and `scripts/install.sh`) preview writes with `-DryRun` / `--dry-run` and exclude credential-bearing files before any read or copy.
 - Native agent configuration is treated as read-only for this project.
 - Product versions are not assigned until a release is declared.

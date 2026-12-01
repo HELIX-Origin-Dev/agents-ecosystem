@@ -23,7 +23,7 @@ bash scripts/install.sh --dry-run --agent all --scope local --project ./example-
 bash scripts/install.sh --dry-run --global-agent opencode,claude-code,codex --local-agent cursor,antigravity,github-copilot --project ./example-project
 ```
 
-All dry-run commands must exit successfully without writing files or creating backups. GitHub Actions (`.github/workflows/validate.yml`) runs both suites automatically on `windows-latest` and `ubuntu-latest`.
+All dry-run commands must exit successfully without writing files or creating backups. GitHub Actions (`.github/workflows/ci.yml`) runs both PowerShell 7 (`PSScriptAnalyzer`, manifest/orphan/link checks, behavioral tests) and Bash (`bash -n`, `ShellCheck`, end-to-end isolated install tests) automatically on `windows-latest` and `ubuntu-latest`.
 
 ## Validation matrix
 

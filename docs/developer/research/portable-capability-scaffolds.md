@@ -49,9 +49,9 @@ A portable skill is a directory with a required `SKILL.md` that carries `name` a
 | Directory | Purpose | Repository policy |
 |---|---|---|
 | `SKILL.md` | Trigger description and portable procedure. | Required; concise and progressively disclosed. |
-| `scripts/` | Example or helper scripts. | Placeholder only in this repository; no bundled runtimes or dependency installs. |
-| `references/` | Pointers to canonical documentation. | Links back to this research module instead of duplicating volatile facts. |
-| `assets/` | Templates and reusable resources. | Placeholder only unless a portable text asset adds clear value. |
+| `scripts/` | Example or helper scripts. | Optional; omit when a skill has no helper scripts (do not add empty `.gitkeep` folders). |
+| `references/` | Pointers to canonical documentation. | Optional; omit when links live directly in `SKILL.md`. |
+| `assets/` | Templates and reusable resources. | Optional; include only when a portable text asset adds clear value. |
 
 Scaffolds must not assume a host platform, absolute path, installed runtime, or credential-bearing example. Destructive or in-place operations require an explicit safety gate before execution.
 
