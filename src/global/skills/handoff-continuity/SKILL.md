@@ -1,35 +1,37 @@
 ---
 name: Handoff Continuity
-description: Ensure every project has a managed, used HANDOFF.md and resume safely without remote sync or skipped research
+description: On-demand project handoff and progress tracking for multi-session work and pre-compaction checkpoints
 ---
 
-Use this skill at session start, whenever the user references `HANDOFF.md` or another agent's handoff, and before compaction.
+Use this skill when invoking `/handoff-resume`, resuming multi-session work in a project that uses `HANDOFF.md` or `.opencode/PROGRESS.md`, or saving state before compaction. Quick single-turn tasks do not require creating or updating handoff files.
 
 ## Path conventions
 
-`<project>/HANDOFF.md` and `<project>/.opencode/PROGRESS.md` are local-only files. Paths below are relative to the current project root.
+`<project>/HANDOFF.md` and `<project>/.opencode/PROGRESS.md` are local-only, git-ignored files. Paths below are relative to the current project root.
 
-## Workflow
+## Resuming multi-session work
 
-1. Confirm `HANDOFF.md` exists. If it is missing, create it as a local-only, git-ignored file and tell the user. This is handoff housekeeping, not a tracked documentation edit; substantive project changes still require the `research-first` gate.
-2. Read `HANDOFF.md` fully.
-3. Read `.opencode/PROGRESS.md` fully and treat it as the source of truth for unfinished work, including plans and partial changes.
-4. Run `git status --short --branch` and note that `HANDOFF.md` and `.opencode/` are local-only.
-5. Locate the "Immediate Next Steps" section and confirm scope with the user if ambiguous.
-6. Apply the `research-first` skill to the chosen step before any edit.
-7. Never attempt `git pull`, credentialed remote sync, or any other remote mutation without fresh explicit authorization in the current turn.
-8. Record completed steps and verification results in the active research log under `.opencode/research/` and in `.opencode/PROGRESS.md`.
-9. Before ending or compacting, refresh `HANDOFF.md` so its current state and next steps match the progress log. Do not rely on conversation memory alone.
+1. Confirm `HANDOFF.md` exists (create it as a local-only, git-ignored file only if requested or when starting a multi-session effort).
+2. Read `HANDOFF.md` and `.opencode/PROGRESS.md` (if present) and treat `.opencode/PROGRESS.md` as the source of truth for unfinished work.
+3. Run `git status --short --branch` and confirm `HANDOFF.md` and `.opencode/` remain ignored and untracked.
+4. Locate the "Immediate Next Steps" section and confirm scope with the user if ambiguous.
+5. Never attempt `git pull`, credentialed remote sync, or any other remote mutation without fresh explicit authorization in the current turn.
 
 ## Minimum HANDOFF.md contents
 
-Keep the file human-readable and local-only:
+Keep the file concise, human-readable, and local-only:
 
 - project purpose and runtime environment;
-- core decisions and constraints, including secret-name policies but never secret values;
+- core decisions and constraints (secret-name policies only, never secret values);
 - current workspace state and verification status;
 - completed work that affects resume decisions;
 - immediate next steps with completion checkboxes;
-- a reference to `.opencode/PROGRESS.md` as the durable source of truth.
+- reference to `.opencode/PROGRESS.md` when used.
 
-Never include webhook URLs, cookies, `.env` values, tokens, passwords, usernames, or secret values. Because the file is ignored, it may contain project-local paths for operational clarity, but no secret values.
+Never include webhook URLs, cookies, `.env` values, tokens, passwords, usernames, or secret values.
+
+## Before pausing or compacting unfinished work
+
+- Update `.opencode/PROGRESS.md` with a concise `## Compaction-ready snapshot` (active task, phase, decisions, file state, failures, next steps, verification).
+- Refresh `HANDOFF.md` so its state and immediate next steps match the progress log.
+- Do not paste verbose tool output as a substitute for a structured summary.

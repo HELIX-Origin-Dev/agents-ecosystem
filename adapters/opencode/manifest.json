@@ -11,29 +11,27 @@
         "fallback": ["HOME", ".config", "opencode"]
       },
       "components": [
-        { "id": "opencode-config", "source": "src/global/config/opencode.jsonc", "destination": "opencode.jsonc", "transform": "opencode-config" },
-        { "id": "cli-config", "source": "src/global/config/cli.json", "destination": "cli.json", "transform": "copy" },
-        { "id": "shell-strategies", "source": "src/global/config/shell-strategies.md", "destination": "shell-strategies.md", "transform": "copy" },
+        { "id": "opencode-config", "source": "adapters/opencode/global/config/opencode.jsonc", "destination": "opencode.jsonc", "transform": "opencode-config" },
+        { "id": "cli-config", "source": "adapters/opencode/global/config/cli.json", "destination": "cli.json", "transform": "copy" },
+        { "id": "opencode-standards", "source": "adapters/opencode/global/config/opencode-standards.md", "destination": "opencode-standards.md", "transform": "copy" },
+        { "id": "shell-strategies", "source": "adapters/opencode/global/config/shell-strategies.md", "destination": "shell-strategies.md", "transform": "copy" },
         { "id": "instructions", "source": "src/global/instructions", "destination": "instructions", "transform": "copy" },
-        { "id": "skills", "source": "src/global/skills", "destination": "skills", "transform": "copy" },
+        { "id": "skills", "source": ["src/global/skills", "adapters/opencode/global/skills"], "destination": "skills", "transform": "copy" },
         { "id": "agents", "source": "src/global/agents", "destination": "agents", "transform": "copy" },
-        { "id": "commands", "source": "src/global/commands", "destination": "commands", "transform": "copy" },
+        { "id": "commands", "source": ["src/global/commands", "adapters/opencode/global/commands"], "destination": "commands", "transform": "copy" },
         { "id": "templates", "source": "src/global/templates", "destination": "templates", "transform": "copy" },
-        { "id": "dynamic-context-manager", "source": "src/global/plugins/dynamic-context-manager", "destination": "plugins/dynamic-context-manager", "transform": "copy", "exclusiveTo": "opencode" },
-        { "id": "plugin-manifest", "source": "adapters/opencode/global/plugins.json", "destination": "plugins/manifest.json", "transform": "copy" }
+        { "id": "dynamic-context-manager", "source": "adapters/opencode/global/plugins/dynamic-context-manager", "destination": "plugins/dynamic-context-manager", "transform": "copy", "exclusiveTo": "opencode" }
       ]
     },
     "local": {
       "root": { "projectRelative": ".opencode" },
       "components": [
-        { "id": "opencode-config", "source": "src/global/config/opencode.jsonc", "destination": "opencode.jsonc", "transform": "opencode-config" },
-        { "id": "shell-strategies", "source": "src/global/config/shell-strategies.md", "destination": "shell-strategies.md", "transform": "copy" },
-        { "id": "instructions", "source": "src/local/instructions", "destination": "instructions", "transform": "copy" },
-        { "id": "skills", "source": "src/local/skills", "destination": "skills", "transform": "copy" },
+        { "id": "local-config", "source": ["src/local/config", "adapters/opencode/local/config"], "destination": ".", "transform": "opencode-config" },
+        { "id": "instructions", "source": ["src/local/instructions", "adapters/opencode/local/instructions"], "destination": "instructions", "transform": "copy" },
+        { "id": "skills", "source": ["src/local/skills", "adapters/opencode/local/skills"], "destination": "skills", "transform": "copy" },
         { "id": "agents", "source": "src/local/agents", "destination": "agents", "transform": "copy" },
         { "id": "commands", "source": "src/local/commands", "destination": "commands", "transform": "copy" },
-        { "id": "templates", "source": "src/local/templates", "destination": "templates", "transform": "copy" },
-        { "id": "plugin-manifest", "source": "adapters/opencode/local/plugins.json", "destination": "plugins/manifest.json", "transform": "copy" }
+        { "id": "templates", "source": "src/local/templates", "destination": "templates", "transform": "copy" }
       ]
     }
   }

@@ -106,27 +106,25 @@ flowchart LR
     U --> ST
 ```
 
-- The current estimate scans messages newest-to-oldest, uses only completed assistant messages, and stops at `Session.Info.revert.messageID`. It sums only the documented `input`, `output`, `reasoning`, `cache.read`, and `cache.write` token fields from that step.
+- The current estimate scans messages newest-to-oldest, uses only completed assistant messages, and stops at `Session.Info.revert.messageID`. It sums `input`, `output`, `cache.read`, and `cache.write` from that step and excludes ephemeral `reasoning` tokens, which are not carried into subsequent prompts.
 - The estimate is labeled with its source, normally `last-assistant-step`. If no trustworthy step token data exists, current context is `unknown`; it never falls back to a cumulative total or to `0` presented as a measurement.
-- Cumulative session token totals are lifetime accounting. They include `cache.read`, grow across turns, and can exceed a model window by orders of magnitude. They are valid for usage reporting but invalid as current context, headroom, or a current-context percentage.
+- Cumulative session token totals are lifetime accounting. They include `cache.read` and `reasoning`, grow across turns, and can exceed a model window by orders of magnitude. They are valid for usage reporting but invalid as current context, headroom, or a current-context percentage.
 - Cost is also cumulative lifetime accounting. It must carry its own label and must never be rendered as a `ctx` gauge.
 - `cache.read` is included only inside the last completed step's request accounting. It is never shown as a standalone current-context gauge.
 - An occupancy percentage uses only a finite positive `limit.context` matched by both `providerID` and model `id`. Without that denominator the status view says the denominator is unknown and omits the percentage.
-- The local `90000` hard ceiling, `80000` compact threshold, `8000` recent-token target, and `60%` buffer are policy guidance and suggested values, not model limits or authoritative native headroom.
+- The local `160000` hard ceiling, `140000` compact threshold, `24000` recent-token target, and `30%` buffer are policy guidance and suggested values, not model limits or authoritative native headroom.
 - The estimate is a conservative visibility aid because native compaction reads the last assistant message; it is not an authoritative context-window measurement.
 
 ## Status surfaces and controls
 
 | Surface | Identifier | Behavior |
 |---|---|---|
-| Server tool | `dcm.status` | Returns the complete status snapshot described below. |
-| Server compatibility alias | `dcm.usage` | Returns the same snapshot and keeps earlier call sites working. |
-| Server context note | `<context key="dynamic-context-manager">` | Places the complete human-readable snapshot into the active context without changing native compaction behavior. |
+| Server tool | `dcm.status` | On-demand complete status snapshot described below. DCM does not inject dynamic per-step system notes so provider prompt caching stays intact. |
 | TUI session panel | `dynamic-context-manager.status` | Renders complete status rows through `session.panel`. |
 | TUI command | `/dcm-status` | Opens the panel; no default keybind is assigned. |
 | TUI footer | `home.footer.status` | Shows `ctx N (step)` for an estimate or `ctx ?` when unknown; cost never appears as a `ctx` gauge. |
 | Explicit control | `dcm.compact` | Queues native compaction only on explicit request and reports pending state; DCM never summarizes the session itself. |
-| Opt-in controls | `dcm.setup`, `dcm.configure` | Change selected native compaction values only after a verified backup and explicit approval. |
+| Opt-in controls | `dcm.setup`, `dcm.configure` | Change selected native compaction values only after a verified backup (pruned to the latest 5) and explicit approval. |
 
 A complete status view reports current context and its estimate source; matched model limit and percentage when available; cumulative tokens and cost labeled as lifetime accounting; session status; hardware tier and signals; local policy and tier-specific suggested values; setup/configuration state; pending native compaction; and the authority boundary that native compaction remains authoritative and DCM never auto-compacts. The TUI cannot read the server's global configuration, so its setup/config row reports that limitation and directs the user to `dcm.status`.
 

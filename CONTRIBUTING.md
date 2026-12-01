@@ -25,7 +25,7 @@ Do not contribute credential-bearing files, machine-specific absolute paths, or 
 1. Make the smallest change that solves the problem.
 2. Keep canonical assets agent-neutral. Native details belong in adapters.
 3. Use forward-slash logical paths in manifests.
-4. Do not add dependencies to the installer; it uses built-in `node:` modules only.
+4. Do not add external runtime dependencies to the installers; `scripts/install.ps1` uses PowerShell 7.x built-ins only and `scripts/install.sh` uses Bash plus `jq` or `python3`.
 5. Update documentation when behavior or native paths change.
 6. Add a concise entry under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) when the change is notable.
 
@@ -33,12 +33,19 @@ Do not contribute credential-bearing files, machine-specific absolute paths, or 
 
 Run these before opening a pull request:
 
+```powershell
+pwsh -NoProfile -File scripts/install.ps1 -Help
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -Scope global
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -Scope local -Project ./example-project
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -GlobalAgent opencode,codex -LocalAgent cursor,antigravity -Project ./example-project
+```
+
 ```bash
-node --check scripts/install.mjs
-node scripts/install.mjs --help
-node scripts/install.mjs --dry-run --agent all --scope global
-node scripts/install.mjs --dry-run --agent all --scope local --project ./example-project
-node scripts/install.mjs --dry-run --global-agent opencode,codex --local-agent cursor,antigravity --project ./example-project
+bash -n scripts/install.sh
+bash scripts/install.sh --help
+bash scripts/install.sh --dry-run --agent all --scope global
+bash scripts/install.sh --dry-run --agent all --scope local --project ./example-project
+bash scripts/install.sh --dry-run --global-agent opencode,codex --local-agent cursor,antigravity --project ./example-project
 ```
 
 All dry-run commands must complete without writing files or creating backups. See [Testing](docs/developer/testing.md) for the full checklist.

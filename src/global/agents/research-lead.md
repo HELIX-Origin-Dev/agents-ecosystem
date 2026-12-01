@@ -1,5 +1,5 @@
 ---
-description: Conducts mandatory online research and writes only local research logs
+description: Conducts opt-in online research and writes only local research logs
 mode: subagent
 permissions:
   - action: edit

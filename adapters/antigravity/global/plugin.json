@@ -1,7 +1,3 @@
 {
-  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
-  "name": "agent-ecosystem",
-  "version": "0.0.0",
-  "description": "Portable agent ecosystem components restored from the canonical repository.",
-  "skills": ["./skills"]
+  "name": "agent-ecosystem"
 }

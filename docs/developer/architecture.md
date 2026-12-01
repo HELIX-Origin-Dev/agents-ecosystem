@@ -15,20 +15,20 @@ This repository keeps one canonical source of truth and renders it into native a
 
 | Layer | Path | Responsibility |
 |---|---|---|
-| Canonical source | `src/global/`, `src/local/` | Agent-neutral instructions, skills, agents, commands, templates, config, and the OpenCode V2-only plugin. |
-| Manifests | `manifest/assets.json`, `manifest/scopes.json`, `adapters/<agent>/manifest.json` | Declare source units, scope roots, component mappings, plugin formats, and surfaces. |
-| Native adapter fragments | `adapters/<agent>/{global,local}/` | Small native plugin manifests and generated-rule templates; no full duplicated asset trees. |
-| Installer | `scripts/install.mjs` | Parse options, resolve destinations, expand components, apply exclusions, handle collisions, and write or dry-run. |
+| Shared portable source | `src/global/`, `src/local/` | Agent-neutral instructions, core workflow skills, agents, commands, and templates shared across all six agents. |
+| Manifests | `manifest/assets.json`, `manifest/scopes.json`, `adapters/<agent>/manifest.json` | Declare source units, exclusion patterns, scope roots, component mappings, transforms, and surfaces. |
+| Per-agent adapters | `adapters/<agent>/{global,local}/` | Agent-specific configs, agent-specific instructions, agent-specific skills, native plugin manifests, and the OpenCode V2-only DCM plugin. |
+| Native installers | `scripts/install.ps1` (Windows PowerShell 7.x), `scripts/install.sh` (macOS/Linux Bash) | Parse options, resolve destinations, expand multi-source components, apply exclusions and transforms, handle collisions, and write or dry-run without external runtimes. |
 | Documentation | `docs/user/`, `docs/developer/` | User procedures and developer extension points, linked to canonical research. |
 
 ```mermaid
 flowchart LR
   G[src/global] --> M[manifest/assets.json]
   L[src/local] --> M
-  M --> I[scripts/install.mjs]
+  M --> I[scripts/install.ps1 and scripts/install.sh]
   S[manifest/scopes.json] --> I
   A[adapters/*/manifest.json] --> I
-  N[adapters/*/global and local fragments] --> I
+  N[adapters/*/global and local configs, instructions, skills] --> I
   I --> O1[OpenCode native tree]
   I --> O2[Claude Code native tree]
   I --> O3[Codex native tree]
@@ -39,15 +39,15 @@ flowchart LR
 
 ## Canonical source tree
 
-`src/global/` contains the restored global OpenCode ecosystem:
+`src/global/` contains strictly shared, agent-neutral assets:
 
-- `config/opencode.jsonc` with portable template variables;
-- `config/cli.json` with the pinned CLI plugin source;
-- `config/shell-strategies.md`;
-- `instructions/`, `skills/`, `agents/`, `commands/`, `templates/`;
-- `plugins/dynamic-context-manager/`, which is OpenCode V2-only.
+- `instructions/10-core-standards.md` — lean workspace, git safety, secret hygiene, and proportionate verification rules;
+- `skills/` — shared on-demand workflow skills (`documentation-standards`, `handoff-continuity`, `local-only-guardrails`, `release-notes`, `research-first`);
+- `agents/`, `commands/`, `templates/`.
 
-`src/local/` holds the corresponding local ecosystem folders. They are placeholders until local assets are added.
+Agent-specific configs, instructions, skills, commands, and plugins live under `adapters/<agent>/{global,local}/` (for example, `adapters/opencode/global/config/opencode.jsonc` and `adapters/opencode/global/plugins/dynamic-context-manager/`).
+
+`src/local/` holds the corresponding shared local ecosystem placeholders until project-local assets are added.
 
 DCM reports current active context separately from cumulative session accounting; its complete status boundaries are defined in [Dynamic Context Manager](research/dynamic-context-manager.md).
 
@@ -82,7 +82,7 @@ See [Adapter authoring](adapter-authoring.md) for the schema and extension steps
 ```mermaid
 sequenceDiagram
   participant U as User
-  participant CLI as install.mjs
+  participant CLI as install.ps1 / install.sh
   participant M as Manifests
   participant FS as Filesystem
   U->>CLI: flags or interactive chooser
@@ -107,13 +107,16 @@ Not every canonical unit is copied verbatim.
 
 | Transform | Output | Used by |
 |---|---|---|
-| `copy` | Byte-for-byte copy of a source file or directory. | OpenCode skills, agents, commands, templates, OpenCode config and plugin. |
-| `skill-name` | Rewrites `SKILL.md` frontmatter `name` to the parent directory name for agents that require lowercase identifiers. | Non-OpenCode skill components. |
-| `opencode-config` | Substitutes install-time path variables in OpenCode config. | OpenCode global and local config. |
-| `agents-md` | Concatenates canonical instructions into one portable `AGENTS.md`. | Claude Code and Codex. |
-| `cursor-rule` | Generates a `.mdc` rule from an instruction file. | Cursor local scope. |
-| `antigravity-rule` | Generates Markdown with YAML `trigger` frontmatter. | Antigravity global and local scope. |
-| `plugin-manifest` | Copies a native adapter plugin manifest into the plugin destination. | All agents except OpenCode, which uses config arrays. |
+| `copy` | Byte-for-byte copy of a source file or directory (skipping `.gitkeep`). | OpenCode assets, templates, hooks, Codex `config.toml`. |
+| `plugin-manifest` | Copies a native adapter plugin manifest into the plugin destination. | Antigravity, Cursor. |
+| `skill-name` | Rewrites `SKILL.md` frontmatter `name` to the parent directory name (lowercase kebab-case). | Non-OpenCode skill components. |
+| `opencode-config` | Substitutes `{{OPENCODE_CONFIG_HOME}}`, `{{HOME}}`, and `{{PROJECT_ROOT}}` in OpenCode config. | OpenCode global and local config. |
+| `agents-md` | Concatenates shared and per-agent Markdown instructions into one file (`CLAUDE.md`, `AGENTS.md`, `copilot-instructions.md`); skipped when empty. | Claude Code, Codex, Antigravity, GitHub Copilot. |
+| `cursor-rule` | Generates a `.mdc` rule with `description` and `alwaysApply: true` frontmatter; skipped when empty. | Cursor global plugin and local `.cursor/rules/`. |
+| `antigravity-rule` | Generates Markdown with YAML `trigger` frontmatter; skipped when empty. | Optional triggered Antigravity rules. |
+| `agent-file` | Rewrites agent frontmatter to portable `name` and `description` (stripping OpenCode-only `mode`/`permissions`). | Claude Code, Cursor. |
+| `copilot-agent` | Same portable agent frontmatter and renames `*.md` to `*.agent.md`. | GitHub Copilot. |
+| `copilot-prompt` | Strips OpenCode-only `agent:` frontmatter and renames `*.md` to `*.prompt.md`. | GitHub Copilot. |
 
 ## Surface handling
 
@@ -121,7 +124,7 @@ Surface lists are metadata. The installer never multiplies writes by surface cou
 
 The OpenCode GUI plugin is an exception in form, not in scope: it is declared in the same config family while using the experimental `./gui-experimental` export. It is still written once per selected OpenCode scope.
 
-GitHub Copilot uses native settings and fragment locations under `COPILOT_HOME` or `.github/copilot/`. Its internal `config.json` is a read-only source and is never an installer destination; see [GitHub Copilot native adapter](research/github-copilot-native-adapter.md).
+GitHub Copilot uses native locations under `COPILOT_HOME` (`~/.copilot/`) for global scope and `.github/` for repository scope (`copilot-instructions.md`, `skills/`, `agents/*.agent.md`, `prompts/*.prompt.md`). Its internal `config.json` is a read-only source and is never an installer destination; see [GitHub Copilot native adapter](research/github-copilot-native-adapter.md).
 
 ## Safety model
 

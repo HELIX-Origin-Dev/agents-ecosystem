@@ -2,13 +2,11 @@
   "version": 1,
   "description": "Canonical asset inventory and path-based exclusions for the portable agent ecosystem installer.",
   "categories": [
-    { "id": "global-config", "path": "src/global/config", "kind": "directory" },
     { "id": "global-instructions", "path": "src/global/instructions", "kind": "directory" },
     { "id": "global-skills", "path": "src/global/skills", "kind": "directory" },
     { "id": "global-agents", "path": "src/global/agents", "kind": "directory" },
     { "id": "global-commands", "path": "src/global/commands", "kind": "directory" },
     { "id": "global-templates", "path": "src/global/templates", "kind": "directory" },
-    { "id": "global-plugins", "path": "src/global/plugins", "kind": "directory" },
     { "id": "local-config", "path": "src/local/config", "kind": "directory" },
     { "id": "local-instructions", "path": "src/local/instructions", "kind": "directory" },
     { "id": "local-skills", "path": "src/local/skills", "kind": "directory" },
@@ -21,14 +19,14 @@
   ],
   "exclusions": [
     { "id": "service-config", "pattern": "(^|/)service\\.json$", "reason": "credential-bearing service configuration" },
-    { "id": "environment-values", "pattern": "(^|/)\\.env", "reason": "environment value file" },
-    { "id": "npmrc", "pattern": "(^|/)\\.npmrc", "reason": "npm authentication configuration" },
-    { "id": "cookie-export", "pattern": "cookie", "reason": "cookie or credential export" },
-    { "id": "credential-export", "pattern": "credential", "reason": "credential-bearing file" },
-    { "id": "secret-file", "pattern": "secret", "reason": "secret-bearing file" },
-    { "id": "token-file", "pattern": "token", "reason": "token-bearing file" },
-    { "id": "password-file", "pattern": "password", "reason": "password-bearing file" },
-    { "id": "marketplace-catalogs", "pattern": "(^|/)packages/", "reason": "marketplace catalogs are research-only and never installed" }
+    { "id": "environment-values", "pattern": "(^|/)\\.env($|\\.)", "reason": "environment value file" },
+    { "id": "npmrc", "pattern": "(^|/)\\.npmrc$", "reason": "npm authentication configuration" },
+    { "id": "cookie-export", "pattern": "\\.cookie$|(^|/)[^/]*cookies?[^/]*\\.(txt|json|db|sqlite)$", "reason": "cookie or credential export" },
+    { "id": "credential-export", "pattern": "(^|/)[^/]*credentials?[^/]*\\.(txt|json|ya?ml|toml|ini|conf)$", "reason": "credential-bearing file" },
+    { "id": "secret-file", "pattern": "(^|/)[^/]*secrets?[^/]*\\.(txt|json|ya?ml|toml|ini|conf|key|pem)$", "reason": "secret-bearing file" },
+    { "id": "token-file", "pattern": "(^|/)[^/]*tokens?[^/]*\\.(txt|json|ya?ml|toml|ini|conf)$", "reason": "token-bearing file" },
+    { "id": "password-file", "pattern": "(^|/)[^/]*passwords?[^/]*\\.(txt|json|ya?ml|toml|ini|conf)$", "reason": "password-bearing file" },
+    { "id": "marketplace-catalogs", "pattern": "(^|/)packages(/|$)", "reason": "marketplace catalogs are research-only and never installed" }
   ],
   "notes": [
     "Exclusions are applied to logical source paths before any filesystem read.",

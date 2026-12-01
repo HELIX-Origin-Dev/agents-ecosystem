@@ -11,9 +11,11 @@
 ## Validation
 
 ```text
-node --check scripts/install.mjs
-node scripts/install.mjs --dry-run --agent all --scope global
-node scripts/install.mjs --dry-run --agent all --scope local --project ./example-project
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -Scope global
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -Scope local -Project ./example-project
+bash -n scripts/install.sh
+bash scripts/install.sh --dry-run --agent all --scope global
+bash scripts/install.sh --dry-run --agent all --scope local --project ./example-project
 ```
 
 - [ ] Syntax check passed.

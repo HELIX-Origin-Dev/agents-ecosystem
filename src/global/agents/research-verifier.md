@@ -1,5 +1,5 @@
 ---
-description: Read-only verifier that confirms research logs satisfy the research-first gate
+description: Read-only verifier that confirms opt-in research logs satisfy the research-first gate
 mode: subagent
 permissions:
   - action: edit

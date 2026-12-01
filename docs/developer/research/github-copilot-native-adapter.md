@@ -19,11 +19,10 @@ Copilot is a native sixth adapter. Its configuration home is `~/.copilot` by def
 
 | Scope | Native location | Installer use |
 |---|---|---|
-| Global | `COPILOT_HOME/settings.json` | JSONC settings snippet, merged only as a fragment. |
-| Global | `COPILOT_HOME/agents/`, `skills/`, `hooks/`, `instructions/` | Portable canonical assets copied as native fragments. |
-| Local | `.github/copilot/settings.json` | Project settings candidate. |
-| Local | `.github/copilot/settings.local.json` | Personal local override candidate; never a credential store. |
-| Plugin | `plugin.json`, `skills/NAME/SKILL.md`, `mcp.json`, `com.github.copilot/` | Native Agent Plugin layout only; no fabricated component arrays. |
+| Global | `COPILOT_HOME/copilot-instructions.md` | Combined global instructions across repositories. |
+| Global | `COPILOT_HOME/skills/`, `agents/*.agent.md`, `prompts/*.prompt.md`, `hooks/hooks.json` | Portable canonical assets and Copilot config skill installed as native files. |
+| Local | `.github/copilot-instructions.md` | Repository-wide instructions (only written when local instructions are present). |
+| Local | `.github/skills/`, `.github/agents/*.agent.md`, `.github/prompts/*.prompt.md` | Project-local skills, custom agents, and reusable prompt templates. |
 
 Copilot's internal `config.json` and installed-plugin state are read-only sources and are never installer destinations. Copilot `preCompact` can notify and inject context, but it cannot replace native `/compact` or automatic CLI compaction.
 

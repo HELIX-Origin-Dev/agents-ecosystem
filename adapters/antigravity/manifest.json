@@ -8,23 +8,16 @@
     "global": {
       "root": { "homeRelative": [".gemini", "config"] },
       "components": [
-        { "id": "plugin-manifest", "source": "adapters/antigravity/global/plugin.json", "destination": "plugins/agent-ecosystem/.antigravity-plugin/plugin.json", "transform": "plugin-manifest" },
-        { "id": "rule", "source": "src/global/instructions", "destination": "plugins/agent-ecosystem/rules/portable-instructions.md", "transform": "antigravity-rule" },
-        { "id": "skills", "source": "src/global/skills", "destination": "plugins/agent-ecosystem/skills", "transform": "skill-name" },
-        { "id": "agents", "source": "src/global/agents", "destination": "plugins/agent-ecosystem/agents", "transform": "copy" },
-        { "id": "commands", "source": "src/global/commands", "destination": "plugins/agent-ecosystem/commands", "transform": "copy" },
-        { "id": "templates", "source": "src/global/templates", "destination": "plugins/agent-ecosystem/templates", "transform": "copy" }
+        { "id": "plugin-manifest", "source": "adapters/antigravity/global/plugin.json", "destination": "plugins/agent-ecosystem/plugin.json", "transform": "plugin-manifest" },
+        { "id": "rule", "source": ["src/global/instructions", "adapters/antigravity/global/instructions"], "destination": "plugins/agent-ecosystem/rules/AGENTS.md", "transform": "agents-md" },
+        { "id": "skills", "source": ["src/global/skills", "adapters/antigravity/global/skills"], "destination": "plugins/agent-ecosystem/skills", "transform": "skill-name" }
       ]
     },
     "local": {
       "root": { "projectRelative": ".agents" },
       "components": [
-        { "id": "plugin-manifest", "source": "adapters/antigravity/local/plugin.json", "destination": "plugins/agent-ecosystem/.antigravity-plugin/plugin.json", "transform": "plugin-manifest" },
-        { "id": "rule", "source": "src/local/instructions", "destination": "plugins/agent-ecosystem/rules/portable-instructions.md", "transform": "antigravity-rule" },
-        { "id": "skills", "source": "src/local/skills", "destination": "plugins/agent-ecosystem/skills", "transform": "skill-name" },
-        { "id": "agents", "source": "src/local/agents", "destination": "plugins/agent-ecosystem/agents", "transform": "copy" },
-        { "id": "commands", "source": "src/local/commands", "destination": "plugins/agent-ecosystem/commands", "transform": "copy" },
-        { "id": "templates", "source": "src/local/templates", "destination": "plugins/agent-ecosystem/templates", "transform": "copy" }
+        { "id": "rule", "source": ["src/local/instructions", "adapters/antigravity/local/instructions"], "destination": "rules/AGENTS.md", "transform": "agents-md" },
+        { "id": "skills", "source": ["src/local/skills", "adapters/antigravity/local/skills"], "destination": "skills", "transform": "skill-name" }
       ]
     }
   }

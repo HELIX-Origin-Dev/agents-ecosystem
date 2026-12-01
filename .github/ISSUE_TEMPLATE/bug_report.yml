@@ -21,7 +21,9 @@ body:
       label: Reproduction
       description: Include the exact command, selected agents, scopes, and dry-run output with sensitive details removed.
       placeholder: |
-        node scripts/install.mjs --dry-run --agent ... --scope ...
+        pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent ... -Scope ...
+        # or on macOS/Linux:
+        bash scripts/install.sh --dry-run --agent ... --scope ...
     validations:
       required: true
   - type: textarea
@@ -42,7 +44,7 @@ body:
     id: agent
     attributes:
       label: Affected agent
-      description: Agent ID such as opencode, claude-code, codex, cursor, or antigravity.
+      description: Agent ID such as opencode, claude-code, codex, cursor, antigravity, or github-copilot.
     validations:
       required: true
   - type: dropdown
@@ -71,7 +73,8 @@ body:
       label: Validation performed
       description: Which checks did you run and what were the results?
       placeholder: |
-        node --check scripts/install.mjs
-        node scripts/install.mjs --dry-run --agent all --scope global
+        pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -Scope global
+        bash -n scripts/install.sh
+        bash scripts/install.sh --dry-run --agent all --scope global
     validations:
       required: false

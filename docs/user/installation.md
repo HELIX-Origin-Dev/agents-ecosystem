@@ -1,45 +1,54 @@
 # Installation
 
-The installer restores canonical agent assets into native OpenCode V2, Claude Code, Codex, Cursor, Google Antigravity, and GitHub Copilot layouts. It supports global, local, and per-agent mixed scope, and treats each agent's GUI and CLI surfaces as one native configuration per scope.
+The native installers restore shared portable assets from `src/` and per-agent configs, instructions, skills, and plugins from `adapters/<agent>/` into native OpenCode V2, Claude Code, Codex, Cursor, Google Antigravity, and GitHub Copilot layouts. They support global, local, and per-agent mixed scope, and treat each agent's GUI and CLI surfaces as one native configuration per scope.
 
 For authoritative discovery paths and plugin formats, see [Agent native ecosystem layouts](../developer/research/agent-native-ecosystem-layouts.md). For DCM status semantics, see [Dynamic Context Manager](../developer/research/dynamic-context-manager.md).
 
 ## Prerequisites
 
-- Node.js 18 or newer.
+- **Windows:** PowerShell 7.0 or newer (`pwsh`).
+- **macOS / Linux:** Bash plus either `jq` or `python3` (standard OS tools) to parse JSON manifests.
 - A writable target directory for the selected scope.
-- No credential-bearing files in the source tree; those are excluded before any read.
-
-The installer uses only built-in `node:` modules and has no dependency installation step.
+- No Node.js runtime or package manager download is required.
 
 ## Commands
 
 Run commands from the repository root.
 
-```bash
-node scripts/install.mjs --help
-node scripts/install.mjs --dry-run
-node scripts/install.mjs --dry-run --agent all --scope global
-node scripts/install.mjs --dry-run --agent opencode,claude-code --scope local --project ./example-project
-node scripts/install.mjs --dry-run --global-agent opencode,codex --local-agent cursor,antigravity --project ./example-project
+### Windows (PowerShell 7.x)
+
+```powershell
+pwsh -NoProfile -File scripts/install.ps1 -Help
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -Scope global
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent opencode,claude-code -Scope local -Project ./example-project
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -GlobalAgent opencode,codex -LocalAgent cursor,antigravity -Project ./example-project
 ```
 
-Remove `--dry-run` only when you intend to write to the resolved native destinations.
+### macOS and Linux (Bash)
+
+```bash
+bash scripts/install.sh --help
+bash scripts/install.sh --dry-run --agent all --scope global
+bash scripts/install.sh --dry-run --agent opencode,claude-code --scope local --project ./example-project
+bash scripts/install.sh --dry-run --global-agent opencode,codex --local-agent cursor,antigravity --project ./example-project
+```
+
+Remove `-DryRun` / `--dry-run` only when you intend to write to the resolved native destinations.
 
 ## Options
 
-| Option | Argument | Behavior |
-|---|---|---|
-| `--agent` | Comma-separated agent IDs or `all` | Applies one scope to the listed agents. Repeatable. |
-| `--scope` | `global` or `local` | Scope used with `--agent`. Defaults to `global`. |
-| `--global-agent` | Comma-separated agent IDs | Installs the listed agents at global scope. |
-| `--local-agent` | Comma-separated agent IDs | Installs the listed agents at local scope. |
-| `--project` | Directory path | Project root for local scope. Defaults to the current working directory. |
-| `--dry-run` | None | Prints the full write plan without changing the filesystem. |
-| `--force` | None | Allows overwrite of existing files after backup. Without it, existing files are skipped. |
-| `--help` | None | Prints usage and exits. |
+| PowerShell (`install.ps1`) | Bash (`install.sh`) | Argument | Behavior |
+|---|---|---|---|
+| `-Agent` | `--agent` | Comma-separated agent IDs or `all` | Applies one scope to the listed agents. Cannot be combined with per-scope agent flags. |
+| `-Scope` | `--scope` | `global`, `local`, or `both` | Scope used with `-Agent` / `--agent`. Defaults to `both`. |
+| `-GlobalAgent` | `--global-agent` | Comma-separated agent IDs or `all` | Installs the listed agents at global scope. |
+| `-LocalAgent` | `--local-agent` | Comma-separated agent IDs or `all` | Installs the listed agents at local scope. |
+| `-Project` | `--project` | Directory path | Project root for local scope. Defaults to the current working directory. |
+| `-DryRun` | `--dry-run` | None | Prints the full write plan without changing the filesystem. |
+| `-Force` | `--force` | None | Creates a timestamped backup and overwrites changed existing files. Unchanged files are skipped. |
+| `-Help` | `--help`, `-h` | None | Prints usage and exits. |
 
-When no agent-selection option is provided, the installer starts an interactive chooser for agents and scope.
+When no agent-selection option is provided in an interactive terminal, the installer prompts for agents and scope.
 
 ## Supported agent IDs
 
@@ -62,48 +71,35 @@ flowchart TD
   B --> C[Load manifests]
   C --> D[Resolve destination roots]
   D --> E[Expand components and exclude unsafe paths]
-  E --> F[Deduplicate destinations per agent and scope]
-  F --> G{--dry-run?}
+  E --> F[Deduplicate destinations per scope]
+  F --> G{Dry run?}
   G -->|Yes| H[Print plan and exit]
-  G -->|No| I[Back up existing files]
-  I --> J{--force?}
-  J -->|Yes| K[Overwrite]
-  J -->|No| L[Skip and report]
-  K --> M[Write canonical content]
+  G -->|No| I{Existing changed file?}
+  I -->|No| J[Write or skip unchanged]
+  I -->|Yes and Force| K[Back up then overwrite]
+  I -->|Yes and no Force| L[Skip without backup]
+  J --> M[Print summary]
+  K --> M
   L --> M
-  M --> N[Print summary]
 ```
-
-## Mixed scope example
-
-```bash
-node scripts/install.mjs \
-  --global-agent opencode,codex \
-  --local-agent cursor,antigravity \
-  --project ./example-project \
-  --dry-run
-```
-
-This installs OpenCode and Codex into their global native locations and Cursor and Antigravity into the project's local native folders. Claude Code is not selected.
 
 ## Dry-run output
 
-A dry-run reports, for each component:
+A dry-run reports:
 
-- selected agent and scope;
-- resolved destination path;
-- source unit;
-- action: `create`, `skip`, `overwrite`, or `excluded`;
-- collision status when a destination already exists;
-- surfaces reported for the agent.
+- reported surfaces for each selected agent;
+- for each planned file: agent, scope, source unit(s), resolved destination label, transform, and action (`create`, `unchanged`, `skip`, or `backup+overwrite`);
+- any excluded source paths (reported by logical path without reading them);
+- total planned destination count.
 
-Dry-run performs no writes, no backups, and no deletion.
+Dry-run performs no writes, no backups, and no deletions.
 
 ## Safety notes
 
-- Credential-bearing paths are excluded by name before any filesystem read.
-- The OpenCode V2 DCM implementation (`dynamic-context-manager`) is emitted only for `opencode`; other agents receive native DCM fragments.
-- No absolute machine path is written into generated config; templates use install-time substitution.
+- Credential-bearing paths are excluded by path pattern before any filesystem read.
+- `.gitkeep` placeholders and empty local instruction sets are skipped so clean projects are not polluted with stub files.
+- The OpenCode V2 DCM plugin (`dynamic-context-manager`) is emitted only for `opencode` at global scope.
+- No absolute machine path is written into tracked config; templates use install-time substitution.
 - Repository initialization, commits, and remote operations are not performed by the installer.
 
 For collision details and backup naming, see [Scope and collision policy](scope-and-collision-policy.md).

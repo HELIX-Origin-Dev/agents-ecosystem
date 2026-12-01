@@ -9,7 +9,7 @@ Use this skill when the user asks to plan, draft, or publish a release. Never us
 
 Relative to this global skill directory:
 
-- Release template: `../../templates/release-notes.md`
+- Release template: `../../templates/release-notes.md` (when installed alongside skills; otherwise use the standard Keep a Changelog / GFM sections below).
 
 Relative to the current project root:
 
@@ -25,7 +25,7 @@ Relative to the current project root:
 2. **Gather evidence.** Read the release template, `CHANGELOG.md`, local milestone files, and read-only local tags such as `git tag --list --sort=-version:refname`. Review the relevant diff or commit range. Do not open `.env` files or print secrets.
 3. **Inventory changes.** Group notable changes into Added, Changed, Fixed, Security, Deprecated, Removed, and Breaking. Exclude commit noise and internal details that do not help users.
 4. **Propose the version.** Show a small table with the previous version, proposed version, bump type, and rationale. Apply Semantic Versioning: breaking public behavior after `1.0.0` is MAJOR; backward-compatible functionality is MINOR; backward-compatible fixes are PATCH; incompatible `0.y.z` changes are MINOR and explicitly marked breaking. Pre-release suffixes require an explicit pre-release declaration. The first release is not assumed to be `1.0.0`.
-5. **Ask for approval.** Use the `question` tool and wait. Do not write a release section, tag, commit, push, or publish before approval.
+5. **Ask for approval.** Ask the user for explicit approval and wait. Do not write a release section, tag, commit, push, or publish before approval.
 6. **Render the notes.** Fill the template with real values, consistent emoji, a summary table, highlights, grouped lists, an action-required table, a verification table, and real links. Use ISO dates and omit empty categories.
 7. **Update the changelog after approval.** Convert existing `Unreleased` entries into a dated release section and leave a fresh `Unreleased` heading. Keep local ecosystem files out of tracked documentation.
 8. **Stop before remote actions.** A GitHub release, tag creation, commit, push, or any remote mutation needs a separate explicit authorization in the current turn.

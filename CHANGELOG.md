@@ -6,6 +6,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Native OS installers: PowerShell 7.x (`scripts/install.ps1`) for Windows and Bash (`scripts/install.sh`) for macOS and Linux, removing the Node.js requirement for installation.
+- Dedicated per-agent `instructions/`, `skills/`, and `local/` folders under `adapters/<agent>/` for Claude Code, Codex, Cursor, Google Antigravity, GitHub Copilot, and OpenCode V2, including tailored config skills for each agent.
+- Portable installer transforms (`opencode-config`, `antigravity-rule`, `agent-file`, `copilot-agent`, `copilot-prompt`) and multi-source component arrays.
+- Automated CI validation workflow (`.github/workflows/validate.yml`) testing both the PowerShell 7 and Bash installers on Windows and Linux.
+- `.gitattributes` enforcing LF line endings for `*.sh` and CRLF for `*.ps1`.
+
+### Changed
+
+- Collapsed 18 always-on instruction files (~28.5 KB) into one concise shared core (`src/global/instructions/10-core-standards.md`, ~2.2 KB) plus per-agent standards, cutting always-loaded context by ~85–92% and staying well under Antigravity's 24 KB rule cap.
+- Made the formal logged research gate (`/research`), `local-reviewer` subagent, and `HANDOFF.md`/`.opencode/PROGRESS.md` updates opt-in/on-demand instead of mandatory on every edit or session start.
+- Moved OpenCode-specific configs, skills, commands, and the DCM plugin from `src/global/` into `adapters/opencode/global/` so `src/` holds strictly shared agent-neutral assets.
+- Tuned OpenCode V2 default compaction to `buffer: "30%"` and `keep.tokens: 24000` (and aligned DCM default policy to 160k ceiling / 140k threshold / 24k keep / 30% buffer) to avoid frequent compaction and file re-reads.
+- Anchored `manifest/assets.json` exclusion patterns to sensitive filename formats so valid Markdown skills/docs are not accidentally blocked.
+- Optimized GitHub Actions workflows by caching mdBook binaries, path-filtering Pages and CodeQL runs, and removing the unused dependency-review workflow.
+
+### Fixed
+
+- Removed the per-step `ctx.session.hook("context")` system-prompt injection from DCM (`index.ts`) that mutated the system prompt every turn and invalidated provider prompt caching.
+- Fixed DCM `resolveGlobalConfigPath()` to honor `OPENCODE_CONFIG_HOME`, excluded ephemeral reasoning tokens from current-step context estimates, cached hardware profile in TUI rendering, pruned old config backups to the latest 5, and removed the duplicate `dcm.usage` tool schema and dead helper code.
+- Fixed adapter discovery paths across agents: Claude Code (`CLAUDE.md` and direct `skills/`, `agents/`, `commands/`), Codex (`<project>/AGENTS.md` and `skills/`), Cursor (`.cursor/rules/*.mdc` with `alwaysApply: true` and `~/.cursor/skills/`), Antigravity (`plugins/agent-ecosystem/plugin.json` and `rules/AGENTS.md`), and GitHub Copilot (`~/.copilot/` and `.github/` with `copilot-instructions.md`, `*.agent.md`, and `*.prompt.md`).
+- Fixed installer skip mode so unchanged/skipped files no longer write `.agent-ecosystem.bak-*` backup files, skipped `.gitkeep` placeholders and empty local instruction stubs, and added `*.agent-ecosystem.bak-*` to `.gitignore`.
+
+### Removed
+
+- Node.js installer (`scripts/install.mjs`).
+- ~43 generic boilerplate skills and 138 empty `.gitkeep` skill folders.
+- Redundant `adapters/*/{global,local}/native.json`, unused `adapters/opencode/*/plugins.json`, invented Copilot `dcm` settings fragments, and unused `.github/workflows/dependency-review.yml`.
+
+### Security
+
+- Tightened `opencode.jsonc` shell permissions so destructive filesystem, privileged, and remote network commands (`rm`, `Remove-Item`, `sudo`, `curl`, `wget`, `Invoke-WebRequest`, `ssh`, `scp`, `docker rm/rmi/prune`, `kubectl delete/apply`, etc.) require explicit authorization instead of falling through to allow-all.
+
 ## [0.2.0] - 2026-11-26
 
 ### Added

@@ -2,7 +2,7 @@
 
 A portable repository for restoring a canonical agent ecosystem into native OpenCode V2, Claude Code, Codex, Cursor, Google Antigravity, and GitHub Copilot layouts.
 
-The repository keeps one canonical source of truth in `src/`, declares native destinations in manifests, and renders the result through a cross-platform installer. GUI and CLI surfaces are handled as one shared configuration per scope rather than as duplicate installs.
+The repository keeps shared agent-neutral assets in `src/`, per-agent configs, instructions, skills, and manifests in `adapters/<agent>/`, and renders the result through native OS installers (PowerShell 7.x on Windows, Bash on macOS/Linux) with no Node.js download required. GUI and CLI surfaces are handled as one shared configuration per scope rather than as duplicate installs.
 
 Published documentation: [agents-ecosystem.helix-origin.club](https://agents-ecosystem.helix-origin.club). Project direction is tracked in [ROADMAP.md](ROADMAP.md).
 
@@ -11,7 +11,7 @@ Published documentation: [agents-ecosystem.helix-origin.club](https://agents-eco
 - Restore global and local instructions, skills, agents, commands, templates, and plugins from one source.
 - Install into six agents using their native folder and manifest conventions.
 - Preview every write with `--dry-run`.
-- Protect existing files with timestamped backups, skip by default, and overwrite only with `--force`.
+- Skip existing changed files by default without writing backups; overwrite only with `-Force` / `--force` after creating a timestamped backup.
 - Keep credential-bearing files out of the repository and out of installer output.
 
 ## Supported agents
@@ -29,19 +29,36 @@ Native discovery paths and plugin formats are documented in [Agent native ecosys
 
 ## Quick start
 
-```bash
-node --check scripts/install.mjs
-node scripts/install.mjs --help
-node scripts/install.mjs --dry-run --agent all --scope global
-node scripts/install.mjs --dry-run --agent all --scope local --project ./example-project
+### Windows (PowerShell 7.x)
+
+```powershell
+pwsh -NoProfile -File scripts/install.ps1 -Help
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -Scope global
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -Scope local -Project ./example-project
 ```
 
-Remove `--dry-run` only when you intend to write to the resolved native destinations.
+### macOS and Linux (Bash)
+
+```bash
+bash -n scripts/install.sh
+bash scripts/install.sh --help
+bash scripts/install.sh --dry-run --agent all --scope global
+bash scripts/install.sh --dry-run --agent all --scope local --project ./example-project
+```
+
+Remove `-DryRun` / `--dry-run` only when you intend to write to the resolved native destinations.
 
 ### Mixed scope
 
+```powershell
+pwsh -NoProfile -File scripts/install.ps1 -DryRun `
+  -GlobalAgent opencode,codex `
+  -LocalAgent cursor,antigravity `
+  -Project ./example-project
+```
+
 ```bash
-node scripts/install.mjs --dry-run \
+bash scripts/install.sh --dry-run \
   --global-agent opencode,codex \
   --local-agent cursor,antigravity \
   --project ./example-project
@@ -51,8 +68,8 @@ node scripts/install.mjs --dry-run \
 
 ```mermaid
 flowchart LR
-  S[src/global and src/local] --> M[manifest and adapter manifests]
-  M --> I[scripts/install.mjs]
+  S[src/global and src/local] --> M[manifest and adapters/*]
+  M --> I[scripts/install.ps1 and scripts/install.sh]
   I --> N[Native agent trees]
   D[docs/] --> R[Canonical research]
   R --> U[User and developer guides]
@@ -60,11 +77,12 @@ flowchart LR
 
 | Path | Purpose |
 |---|---|
-| `src/global/` | Canonical global OpenCode ecosystem and portable assets. |
-| `src/local/` | Canonical local ecosystem placeholders. |
-| `manifest/` | Asset and scope declarations. |
-| `adapters/` | Per-agent native layouts, plugin manifests, and component mappings. |
-| `scripts/install.mjs` | Cross-platform installer. |
+| `src/global/` | Shared agent-neutral instructions, workflow skills, agents, commands, and templates. |
+| `src/local/` | Shared local ecosystem placeholders. |
+| `manifest/` | Asset inventory, exclusions, and scope declarations. |
+| `adapters/` | Per-agent native layouts, configs, agent-specific instructions, skills, plugins, and manifests. |
+| `scripts/install.ps1` | Native PowerShell 7.x installer for Windows. |
+| `scripts/install.sh` | Native Bash installer for macOS and Linux. |
 | `docs/user/` | Installation, scope, and troubleshooting guides. |
 | `docs/developer/` | Architecture, adapter authoring, testing, and canonical research. |
 

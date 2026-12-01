@@ -1,7 +1,0 @@
-{
-  "dcm": {
-    "enabled": true,
-    "nativeCompaction": "authoritative",
-    "hardwareProfile": "detect-at-runtime"
-  }
-}

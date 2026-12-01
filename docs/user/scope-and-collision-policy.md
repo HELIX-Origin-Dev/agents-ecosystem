@@ -48,12 +48,13 @@ This prevents drift between a CLI-only edit and a GUI-only edit.
 
 ## Collision states
 
-| State | Condition | Default action | With `--force` |
+| State | Condition | Default action | With `-Force` / `--force` |
 |---|---|---|---|
 | `create` | Destination does not exist. | Write. | Write. |
-| `skip` | Destination exists and `--force` is absent. | Back up, then skip. | Not applicable. |
-| `overwrite` | Destination exists and `--force` is present. | Not applicable. | Back up, then overwrite. |
-| `excluded` | Source path matches an exclusion rule. | Do not read or write. | Do not read or write. |
+| `unchanged` | Destination already matches rendered content. | Skip. | Skip. |
+| `skip` | Destination exists with different content and force is absent. | Skip without creating a backup. | Not applicable. |
+| `backup+overwrite` | Destination exists with different content and force is present. | Not applicable. | Back up, then overwrite. |
+| `excluded` | Source path matches an exclusion rule. | Report and never read or write. | Report and never read or write. |
 
 ### Backup behavior
 
@@ -80,12 +81,12 @@ Exclusion is path-based. Tracked documentation may discuss these categories usin
 
 | Agent | Boundary |
 |---|---|
-| OpenCode V2 | The DCM implementation `dynamic-context-manager` is emitted only for `opencode`. GUI plugins use the experimental export declared in the adapter. |
-| Claude Code | One `~/.claude/` or project `.claude/` tree serves CLI and graphical surfaces. |
-| Codex | `CODEX_HOME` relocation is resolved at run time; config templates never contain a fixed absolute home. |
-| Cursor | User rules are managed in the UI, so global rule files are not silently created. Local rules use `.cursor/rules/*.mdc`. |
-| Antigravity | Generated rules include valid YAML `trigger` frontmatter. Plugin manifest keys are case-sensitive. |
-| GitHub Copilot | Local fragments resolve under `.github/copilot`; global settings resolve under `~/.copilot` or `COPILOT_HOME`. Internal `config.json` and installed-plugin state are read-only sources, not install targets. |
+| OpenCode V2 | The DCM implementation `dynamic-context-manager` is emitted only for `opencode` at global scope. |
+| Claude Code | One `~/.claude/` or project `.claude/` tree serves CLI and graphical surfaces, using `CLAUDE.md` and direct `skills/`, `agents/`, and `commands/`. |
+| Codex | `CODEX_HOME` relocation is resolved at run time; global instructions write to `$CODEX_HOME/AGENTS.md` and local instructions to `<project>/AGENTS.md`. |
+| Cursor | Global skills install to `~/.cursor/skills/` and local plugins to `~/.cursor/plugins/local/`; project rules install to `.cursor/rules/*.mdc` with `alwaysApply: true`. |
+| Antigravity | Global assets install as a native plugin under `~/.gemini/config/plugins/agent-ecosystem/` (`plugin.json`, `rules/AGENTS.md`, `skills/`); local assets install under `.agents/`. |
+| GitHub Copilot | Global fragments resolve under `~/.copilot` or `COPILOT_HOME`; local fragments resolve under `.github/` (`copilot-instructions.md`, `skills/`, `agents/*.agent.md`, `prompts/*.prompt.md`). Internal `config.json` is never an install target. |
 
 ## Validation boundary
 

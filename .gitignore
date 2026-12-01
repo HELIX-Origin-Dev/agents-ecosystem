@@ -19,6 +19,7 @@ passwords*.txt
 
 # Generated install artifacts
 *.bak.*
+*.agent-ecosystem.bak-*
 install-backups/
 install-backups/**
 

@@ -33,12 +33,12 @@
       "fallback": ["HOME", ".copilot"]
     },
     "HOME": {
-      "description": "Current user home directory from the runtime.",
-      "runtime": "os.homedir"
+      "description": "Current user home directory resolved by the native installer.",
+      "runtime": "user-home"
     },
     "PROJECT_ROOT": {
-      "description": "Project root supplied by --project or the current working directory.",
-      "runtime": "process.cwd"
+      "description": "Project root supplied by -Project / --project or the current working directory.",
+      "runtime": "cwd"
     }
   },
   "surfacePolicy": {
@@ -46,8 +46,8 @@
     "description": "Each agent and scope produces one native tree regardless of the number of reported surfaces."
   },
   "hardwareProfile": {
-    "description": "DCM derives guidance from built-in Node os signals only.",
-    "signals": ["availableParallelism", "cpus", "totalmem", "freemem", "platform", "arch", "machine", "loadavg"],
-    "caveats": ["os.loadavg() is always [0, 0, 0] on Windows.", "Native compaction remains authoritative and no UI responsiveness is guaranteed."]
+    "description": "DCM derives guidance from built-in Node os signals inside OpenCode V2 only.",
+    "signals": ["availableParallelism", "cpus", "totalmem", "platform", "arch"],
+    "caveats": ["Native compaction remains authoritative and no UI responsiveness is guaranteed."]
   }
 }

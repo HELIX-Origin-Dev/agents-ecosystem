@@ -11,9 +11,9 @@ Use this skill before any git command, network operation, or decision about wher
 - Mutating git and `gh` commands require explicit user authorization for the exact command in the current turn. Treat any "always" approval as "once" only.
 - Do not run `git add`, `commit`, `push`, `pull`, `fetch`, `clone`, tag, publish, or remote-changing commands unless the user asks for that exact action now.
 - Safe inspection is automatic: `git status`, `git diff`, `git log`, `git show`, `git ls-files`, `git check-ignore`, `git remote -v`, `gh secret list`, `gh auth status`, `gh repo view`, `gh run list`, and `gh run view`.
-- Interactive or blocking commands that can hang the OpenCode GUI are hard-denied; use a non-blocking alternative.
+- Interactive or blocking commands that can hang an agent terminal or GUI are prohibited; use a non-blocking alternative.
 - Leave work local and unstaged unless explicitly authorized otherwise.
-- Reusable ecosystem standards, skills, agents, commands, and templates belong under `~/.config/opencode/`. Project-specific local files belong under the project's `.opencode/` directory.
+- Reusable global ecosystem files belong under the active agent's global config directory; project-specific local files belong under the project's local agent directory (e.g., `.opencode/`, `.claude/`, `.codex/`, `.cursor/`, `.agents/`, `.github/`).
 - `HANDOFF.md`, `.opencode/`, cookie exports, `.env*`, and other secret files must stay ignored and untracked.
 - Do not configure remote MCP servers, HTTP skill catalogs, or remote references.
 - Webhook URLs are operational values: they may appear in tool calls when supplied for repository secret setup, but never in tracked files or final summaries. Never write cookie exports, `.env` contents, tokens, passwords, usernames, or other secret values into tracked files, logs, or tool output.

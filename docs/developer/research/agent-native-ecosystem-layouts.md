@@ -14,7 +14,7 @@ This module is the single source of truth for how the supported agents discover 
 | `codex` | Codex | CLI, App, IDE | One Codex home (`~/.codex/` by default, relocatable with `CODEX_HOME`) and one project tree serve all surfaces. |
 | `cursor` | Cursor | Editor and CLI | Skills, rules, and plugin discovery are shared by editor and CLI. |
 | `antigravity` | Google Antigravity | App, CLI, IDE | Workspace `.agents/` and personal `~/.gemini/config/` trees are shared; CLI adds dedicated skill directories. |
-| `github-copilot` | GitHub Copilot | CLI, IDE, editor integrations | Personal settings under `COPILOT_HOME` and project settings under `.github/copilot/` serve the documented surfaces. |
+| `github-copilot` | GitHub Copilot | CLI, IDE, editor integrations | Personal customizations under `COPILOT_HOME` (`~/.copilot/`) and repository customizations under `.github/` serve the documented surfaces. |
 
 Because each agent's GUI and CLI surfaces read the same native configuration where official documentation confirms sharing, the installer writes **once per agent and scope**, not once per surface. Surfaces are recorded in adapter manifests for reporting and validation only.
 
@@ -157,8 +157,8 @@ Valid Antigravity rule triggers are `model_decision`, `always_on`, `glob`, and `
 |---|---|---|---|
 | Global | `COPILOT_HOME/settings.json` | Adapter settings fragment | JSONC settings snippet; merged only as a fragment. |
 | Global | `COPILOT_HOME/agents/`, `COPILOT_HOME/skills/`, `COPILOT_HOME/hooks/`, `COPILOT_HOME/instructions/` | Matching canonical folders | Documented personal configuration directories. |
-| Local | `<project>/.github/copilot/settings.json` | Adapter settings fragment | Project settings candidate; no credential values. |
-| Local | `<project>/.github/copilot/settings.local.json` | Adapter settings fragment | Personal local override candidate; never a credential store. |
+| Local | `<project>/.github/copilot-instructions.md` | Local instructions (when present) | Repository-wide Copilot instructions. |
+| Local | `<project>/.github/{skills,agents,prompts}` | Local skills, `*.agent.md`, `*.prompt.md` | Native repository Copilot customizations; internal `config.json` and personal overrides are never written. |
 | Plugin | `plugin.json`, `skills/NAME/SKILL.md`, `mcp.json`, `com.github.copilot/` | Adapter plugin fragments | Native Agent Plugin layout only; no fabricated component arrays. |
 
 `COPILOT_HOME` defaults to `~/.copilot` and relocates the CLI config home. Personal configuration takes precedence over repository-local configuration. Copilot internal `config.json` and installed-plugin state are read-only sources and are never installer destinations; see [GitHub Copilot native adapter](github-copilot-native-adapter.md).

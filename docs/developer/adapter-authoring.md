@@ -18,11 +18,13 @@ Do not add an adapter that duplicates a full asset tree. Native folders should c
 adapters/<agent-id>/
 ├── manifest.json
 ├── global/
-│   ├── native.json
-│   └── <native plugin manifest or plugins.json>
+│   ├── instructions/        # Agent-specific standards merged with src/global/instructions
+│   ├── skills/              # Agent-specific skills merged with src/global/skills
+│   └── <native configs, hooks, plugin manifests, or plugins>
 └── local/
-    ├── native.json
-    └── <native plugin manifest or plugins.json>
+    ├── instructions/
+    ├── skills/
+    └── <optional local fragments>
 ```
 
 ## Adapter manifest schema
@@ -43,10 +45,10 @@ adapters/<agent-id>/
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `id` | string | Yes | Stable component identifier. |
-| `source` | string | Yes | Logical path under `src/` or `adapters/`. |
-| `destination` | string | Yes | Relative path under the scope root. |
-| `transform` | string | No | One of the transforms listed in [Architecture](architecture.md#transformations), including `skill-name` for agents that require lowercase skill identifiers. Defaults to `copy`. |
-| `when` | string | No | Conditional rule, such as `global-only`. |
+| `source` | string or array of strings | Yes | One or more logical paths under `src/` or `adapters/`. |
+| `destination` | string | Yes | Relative path under the scope root (`.` resolves to the scope root itself). |
+| `transform` | string | No | One of the transforms listed in [Architecture](architecture.md#transformations). Defaults to `copy`. |
+| `trigger` | string | No | Optional YAML `trigger` value for `antigravity-rule` (`always_on`, `model_decision`, `glob`, or `manual`). |
 | `exclusiveTo` | string | No | Agent ID that may emit this component, used for OpenCode V2-only assets. |
 
 ## Minimal example
@@ -131,18 +133,27 @@ After creating an adapter:
 
 ## Validation
 
+### Windows (PowerShell 7.x)
+
+```powershell
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent <agent-id> -Scope global
+pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent <agent-id> -Scope local -Project ./example-project
+```
+
+### macOS and Linux (Bash)
+
 ```bash
-node --check scripts/install.mjs
-node scripts/install.mjs --dry-run --agent <agent-id> --scope global
-node scripts/install.mjs --dry-run --agent <agent-id> --scope local --project ./example-project
+bash -n scripts/install.sh
+bash scripts/install.sh --dry-run --agent <agent-id> --scope global
+bash scripts/install.sh --dry-run --agent <agent-id> --scope local --project ./example-project
 ```
 
 Confirm that:
 
-- surfaces are reported but destinations are deduplicated;
-- no excluded path is read;
+- surfaces are reported and destinations are deduplicated;
+- no excluded path is read and any match is reported;
+- no `.gitkeep` file or empty local instruction stub is emitted;
 - no destination contains a machine-specific absolute path;
-- the native plugin manifest appears only in the correct adapter;
-- existing-file collisions produce backup and skip entries without `--force`.
+- existing changed files are reported as `skip` without `-Force`/`--force`, and `backup+overwrite` with `-Force`/`--force`.
 
 See [Testing](testing.md) for the full validation checklist.

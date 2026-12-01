@@ -1,5 +1,5 @@
 ---
-description: Run the mandatory online research gate and write a local research log
+description: Run the opt-in online research gate and write a local research log
 agent: local-build
 ---
 
