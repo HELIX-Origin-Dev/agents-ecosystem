@@ -150,17 +150,40 @@ jobs:
           if (-not [string]::IsNullOrWhiteSpace($CustomNotes) -and (Test-Path -LiteralPath $CustomNotes -PathType Leaf)) {
             Copy-Item -LiteralPath $CustomNotes -Destination $OutNotesFile -Force
           } else {
-            $Changelog = Get-Content -LiteralPath "CHANGELOG.md" -Raw -Encoding utf8
+            $Changelog = (Get-Content -LiteralPath "CHANGELOG.md" -Raw -Encoding utf8).Replace("`r`n", "`n")
             $EscapedVer = [regex]::Escape($VersionNoV)
-            $Pattern = "(?ms)^## \[$EscapedVer\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)"
+            $Pattern = "(?ms)^## \[$EscapedVer\][^\n]*\n(.*?)(?=^## \[|\z)"
             $Match = [regex]::Match($Changelog, $Pattern)
             $ChangelogBody = if ($Match.Success) { $Match.Groups[1].Value.Trim() } else { "" }
+
+            if ($ChangelogBody) {
+              $EmojiMap = [ordered]@{
+                'Added'            = '🆕 Added'
+                'Changed'          = '🧭 Changed'
+                'Fixed'            = '🛠 Fixed'
+                'Security'         = '🔐 Security'
+                'Deprecated'       = '⏳ Deprecated'
+                'Removed'          = '🗑 Removed'
+                'Breaking changes' = '⚠️ Breaking changes'
+                'Breaking'         = '⚠️ Breaking changes'
+              }
+              foreach ($Key in $EmojiMap.Keys) {
+                $Esc = [regex]::Escape($Key)
+                $ChangelogBody = [regex]::Replace(
+                  $ChangelogBody,
+                  "(?m)^### $Esc\s*$",
+                  "### $($EmojiMap[$Key])"
+                )
+              }
+            }
 
             $CompareUrl = if ($PrevTag) { "$RepoUrl/compare/$PrevTag...$Tag" } else { "$RepoUrl/commits/$Tag" }
             $PrevDisplay = if ($PrevTag) { "``$PrevTag``" } else { "Initial release" }
 
             $Lines = [System.Collections.Generic.List[string]]::new()
-            $Lines.Add("# Portable Agent Ecosystem $Tag")
+            $Lines.Add("# 🎉 Portable Agent Ecosystem $Tag")
+            $Lines.Add("")
+            $Lines.Add("## 📊 Release at a glance")
             $Lines.Add("")
             $Lines.Add("| Field | Value |")
             $Lines.Add("|---|---|")
@@ -172,12 +195,12 @@ jobs:
             $Lines.Add("| Comparison | $CompareUrl |")
             $Lines.Add("")
             if ($ChangelogBody) {
-              $Lines.Add("## What changed")
+              $Lines.Add("## 🔎 What changed")
               $Lines.Add("")
               $Lines.Add($ChangelogBody)
               $Lines.Add("")
             }
-            $Lines.Add("## Install")
+            $Lines.Add("## 🧭 Upgrade and action required")
             $Lines.Add("")
             $Lines.Add('```powershell')
             $Lines.Add("pwsh -NoProfile -File scripts/install.ps1 -DryRun -Agent all -Scope global")
@@ -187,19 +210,42 @@ jobs:
             $Lines.Add("bash scripts/install.sh --dry-run --agent all --scope global")
             $Lines.Add('```')
             $Lines.Add("")
-            $Lines.Add("## Verify SHA-256")
+            $Lines.Add("Verify archive integrity in PowerShell 7:")
             $Lines.Add("")
             $Lines.Add('```powershell')
             $Lines.Add("(Get-FileHash "".\$ZipName"" -Algorithm SHA256).Hash -ieq ""$Hash""")
             $Lines.Add('```')
             $Lines.Add("")
-            $Lines.Add("## Links")
+            $Lines.Add("## ✅ Verification")
             $Lines.Add("")
+            $Lines.Add("| Check | Result | Evidence |")
+            $Lines.Add("|---|---|---|")
+            $Lines.Add("| PowerShell 7 & Bash installers | passed | Syntax, LF, and global dry-run verified |")
+            $Lines.Add("| Archive & SHA-256 checksum | passed | Packaged ``$ZipName`` ($StagedCount files) and ``$ShaName`` |")
+            $Lines.Add("")
+            $Lines.Add("## 🔗 Links")
+            $Lines.Add("")
+            $Lines.Add("- Comparison: $CompareUrl")
             $Lines.Add("- Changelog: $RepoUrl/blob/$Tag/CHANGELOG.md")
             $Lines.Add("- Documentation: https://agents-ecosystem.helix-origin.club")
             $Lines.Add("- Support: $RepoUrl/blob/$Tag/SUPPORT.md")
+            $Lines.Add("")
+            $Lines.Add("## 🙏 Thanks")
+            $Lines.Add("")
+            $Lines.Add("Thank you to everyone who contributed feedback, testing, or fixes for this release.")
 
-            ($Lines -join "`n") | Set-Content -LiteralPath $OutNotesFile -Encoding utf8
+            $Lines -join "`n" | Set-Content -LiteralPath $OutNotesFile -Encoding utf8
+          }
+
+          # Enforce canonical emoji headings on both generated and custom release notes
+          $FinalNotes = (Get-Content -LiteralPath $OutNotesFile -Raw -Encoding utf8).Replace("`r`n", "`n")
+          foreach ($RequiredHeading in @("# 🎉 ", "## 📊 ", "## 🔎 ", "## 🔗 ")) {
+            if (-not $FinalNotes.Contains($RequiredHeading)) {
+              throw "Release notes failed emoji enforcement: missing required heading '$RequiredHeading'."
+            }
+          }
+          if ([regex]::IsMatch($FinalNotes, "(?m)^### (Added|Changed|Fixed|Security|Deprecated|Removed|Breaking(?: changes)?)\s*$")) {
+            throw "Release notes failed emoji enforcement: found plain category heading without required emoji."
           }
 
           "notes_path=$OutNotesFile" | Out-File -FilePath $env:GITHUB_OUTPUT -Append

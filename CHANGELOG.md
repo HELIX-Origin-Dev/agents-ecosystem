@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Enforced the canonical release-notes emoji mapping table directly inside `src/global/skills/release-notes/SKILL.md` and updated `.github/workflows/release.yml` to map changelog category headings and validate required heading emojis automatically.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
