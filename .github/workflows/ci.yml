@@ -227,7 +227,9 @@ jobs:
           # End-to-end install into isolated HOME across all 6 agents
           TMP_HOME="$(mktemp -d)"
           trap 'rm -rf "$TMP_HOME"' EXIT
-          HOME="$TMP_HOME" bash scripts/install.sh --agent all --scope global >/dev/null
+          env -u OPENCODE_CONFIG_HOME -u CODEX_HOME -u COPILOT_HOME \
+            HOME="$TMP_HOME" XDG_CONFIG_HOME="$TMP_HOME/.config" \
+            bash scripts/install.sh --agent all --scope global >/dev/null
 
           for expected in \
             "$TMP_HOME/.gemini/config/plugins/agent-ecosystem/plugin.json" \

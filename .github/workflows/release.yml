@@ -115,7 +115,7 @@ jobs:
             Copy-Item -LiteralPath $Item -Destination (Join-Path $StageDir $Item) -Recurse -Force
           }
 
-          $StagedFiles = Get-ChildItem -Path $StageDir -Recurse -File -Force
+          $StagedFiles = @(Get-ChildItem -Path $StageDir -Recurse -File -Force)
           $ZipName = "${{ steps.meta.outputs.zip_name }}"
           $ShaName = "${{ steps.meta.outputs.sha_name }}"
           $ZipPath = Join-Path $DistDir $ZipName
@@ -151,7 +151,8 @@ jobs:
             Copy-Item -LiteralPath $CustomNotes -Destination $OutNotesFile -Force
           } else {
             $Changelog = Get-Content -LiteralPath "CHANGELOG.md" -Raw -Encoding utf8
-            $Pattern = "(?ms)^## \[\Q$VersionNoV\E\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)"
+            $EscapedVer = [regex]::Escape($VersionNoV)
+            $Pattern = "(?ms)^## \[$EscapedVer\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)"
             $Match = [regex]::Match($Changelog, $Pattern)
             $ChangelogBody = if ($Match.Success) { $Match.Groups[1].Value.Trim() } else { "" }
 

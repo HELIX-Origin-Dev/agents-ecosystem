@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
 ### Added
 
 - Native OS installers: PowerShell 7.x (`scripts/install.ps1`) for Windows and Bash (`scripts/install.sh`) for macOS and Linux, removing the Node.js requirement for installation.
@@ -18,20 +20,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Collapsed 18 always-on instruction files (~28.5 KB) into one concise shared core (`src/global/instructions/10-core-standards.md`, ~2.2 KB) plus per-agent standards, cutting always-loaded context by ~85–92% and staying well under Antigravity's 24 KB rule cap.
+- Collapsed 18 always-on instruction files (~28.5 KB) into one concise shared core (`src/global/instructions/10-core-standards.md`, ~2.4 KB) plus per-agent standards, cutting always-loaded context by ~85–92% and staying well under Antigravity's 24 KB rule cap.
 - Made the formal logged research gate (`/research`), `local-reviewer` subagent, and `HANDOFF.md`/`.opencode/PROGRESS.md` updates opt-in/on-demand instead of mandatory on every edit or session start.
 - Moved OpenCode-specific configs, skills, commands, and the DCM plugin from `src/global/` into `adapters/opencode/global/` so `src/` holds strictly shared agent-neutral assets.
 - Tuned OpenCode V2 default compaction to `buffer: "30%"` and `keep.tokens: 24000` (and aligned DCM default policy to 160k ceiling / 140k threshold / 24k keep / 30% buffer) to avoid frequent compaction and file re-reads.
 - Anchored `manifest/assets.json` exclusion patterns to sensitive filename formats so valid Markdown skills/docs are not accidentally blocked.
 - Optimized GitHub Actions workflows by caching mdBook binaries, path-filtering Pages and CodeQL runs, and removing the unused dependency-review workflow.
 
+### Breaking
+
+- Replaced `scripts/install.mjs` (Node.js) with native OS installers (`scripts/install.ps1` on Windows PowerShell 7.x and `scripts/install.sh` on macOS/Linux Bash); scripts invoking `node scripts/install.mjs` must migrate to the native installer.
+- Relocated OpenCode-specific configs, skills, commands, and the DCM plugin from `src/global/` to `adapters/opencode/global/`.
+- Updated adapter install destinations to verified native layouts (`~/.claude/CLAUDE.md` and direct `skills/agents/commands` for Claude Code, `<project>/AGENTS.md` for Codex, `.github/` for GitHub Copilot, and `plugins/agent-ecosystem/rules/AGENTS.md` for Antigravity).
+- Removed the `dcm.usage` tool alias (use `dcm.status`), ~43 generic boilerplate skills, redundant `adapters/*/{global,local}/native.json`, and invented Copilot `settings.json` fragments.
+
 ### Fixed
 
 - Removed the per-step `ctx.session.hook("context")` system-prompt injection from DCM (`index.ts`) that mutated the system prompt every turn and invalidated provider prompt caching.
-- Fixed DCM `resolveGlobalConfigPath()` to honor `OPENCODE_CONFIG_HOME`, excluded ephemeral reasoning tokens from current-step context estimates, cached hardware profile in TUI rendering, pruned old config backups to the latest 5, and removed the duplicate `dcm.usage` tool schema and dead helper code.
+- Fixed DCM `resolveGlobalConfigPath()` to honor `OPENCODE_CONFIG_HOME`, excluded ephemeral reasoning tokens from current-step context estimates, cached hardware profile in TUI rendering, pruned old config backups to the latest 5, and removed dead helper code.
 - Fixed DCM JSONC config reader and surgical updater (`index.ts`) brace-depth off-by-one and single-line `keep` object bugs using reverse-ordered character-offset edits.
 - Fixed Bash installer (`scripts/install.sh`) single-file delimiter collapsing, subshell exit-code swallowing, and macOS Bash 3.2 `set -u` empty-array edge cases; fixed PowerShell 7 installer (`scripts/install.ps1`) `StrictMode` single-element array unrolling, relative `-Project` path resolution, and skill `name:` presence checks.
-- Fixed adapter discovery paths across agents: Claude Code (`CLAUDE.md` and direct `skills/`, `agents/`, `commands/`), Codex (`<project>/AGENTS.md` and `skills/`), Cursor (`.cursor/rules/*.mdc` with `alwaysApply: true` and `~/.cursor/skills/`), Antigravity (`plugins/agent-ecosystem/plugin.json` and `rules/AGENTS.md`), and GitHub Copilot (`~/.copilot/` and `.github/` with `copilot-instructions.md`, `*.agent.md`, and `*.prompt.md`).
 - Fixed installer skip mode so unchanged/skipped files no longer write `.agent-ecosystem.bak-*` backup files, skipped `.gitkeep` placeholders and empty local instruction stubs, and added `*.agent-ecosystem.bak-*` to `.gitignore`.
 
 ### Removed
