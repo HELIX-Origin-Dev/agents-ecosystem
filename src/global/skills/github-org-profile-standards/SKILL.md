@@ -25,9 +25,15 @@ Use this skill whenever editing `HELIX-Origin-Dev/.github`, updating default com
   - `discussions/seed.json` — JSON array of starter discussions with unique lowercase kebab-case `id`, `categorySlug`, `title`, optional `legacyTitles` (for seamless title renames), and `body` strings matching current flagship repositories and `https://<repo>.helix-origin.club/` links.
   - `scripts/seed-discussions.mjs` — zero-dependency Node.js 20+ idempotent seeder that embeds an invisible `<!-- helix-seed-id: <id> -->` marker, matches existing discussions by seed ID or current/`legacyTitles`, updates title/body/category in-place (`updateDiscussion`), and deduplicates extras (`deleteDiscussion`, keeping the thread with the most comments, tie-broken by oldest `number`).
   - `.github/workflows/seed-discussions.yml` — manual `workflow_dispatch` workflow with `dry_run` and `deduplicate` inputs and `discussions: write`.
+- **Canonical labels & PR/Issue automation (`HELIX-Origin-Dev/.github`):**
+  - `labels/labels.json`, `scripts/sync-labels.mjs`, & `.github/workflows/sync-labels.yml` — canonical organization label taxonomy (type, `area:*`, triage/lifecycle, and `size/XS`–`size/XL`) synced idempotently across all active non-fork `HELIX-Origin-Dev` repos using `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}`.
+  - `.github/workflows/reusable-pr-automation.yml` — reusable `workflow_call` using `actions/labeler@v7` (path rules from base `.github/labeler.yml`), `size/*` labeling, and conventional PR title / Dependabot labeling. **Security invariant:** under `pull_request_target`, never checkout or execute untrusted PR head code.
+  - `.github/workflows/reusable-issue-triage.yml` — reusable `workflow_call` applying `needs-triage` on open/reopen, keyword-based topic labels, automatic `needs-triage` removal when a maintainer classifies the issue, and a deduplicated one-time welcome for first-time contributors (`<!-- helix-issue-welcome -->`).
+  - `.github/workflows/reusable-stale.yml` — reusable `workflow_call` running `actions/stale@v10` weekly (60d/14d issues, 30d/14d PRs, exempting `pinned`, `security`, `in-progress`, `good first issue`, `help wanted`, `dependencies`, and milestones).
+  - Every `HELIX-Origin-Dev` repo adds a tailored `.github/labeler.yml` (`actions/labeler@v7` `changed-files` / `any-glob-to-any-file` syntax) and thin caller workflows (`pr-automation.yml`, `issue-triage.yml`, `stale.yml`) passing `secrets: inherit` so reusable workflows use `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}` when elevated permissions are needed.
 - **CI validation (`.github/workflows/validate.yml`):**
   - Runs on `push` to `main`, `pull_request`, and `workflow_dispatch` with `contents: read`.
-  - Validates `node --check scripts/seed-discussions.mjs`, `discussions/seed.json` schema (`id`, `categorySlug`, `title`, `body`, `legacyTitles`) & uniqueness, and `0` broken relative Markdown links across the repository.
+  - Validates `node --check scripts/seed-discussions.mjs` and `scripts/sync-labels.mjs`, `discussions/seed.json` schema (`id`, `categorySlug`, `title`, `body`, `legacyTitles`), `labels/labels.json` schema (unique names & 6-char hex colors), and `0` broken relative Markdown links across the repository.
 
 ## Cross-repository sync triggers
 

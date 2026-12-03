@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-03
+
+### Added
+
+- Added `.github/labeler.yml` and reusable PR labeler/automation, issue triage, and stale management workflows (`pr-automation.yml`, `issue-triage.yml`, `stale.yml`) calling `HELIX-Origin-Dev/.github` with `secrets: inherit` (`PAT_TOKEN` fallback).
+- Documented canonical org label sync (`labels/labels.json`, `sync-labels.mjs`) and reusable PR/issue/stale automation standards in `src/global/skills/github-org-profile-standards/SKILL.md`.
+
 ## [0.4.1] - 2026-12-03
 
 ### Changed

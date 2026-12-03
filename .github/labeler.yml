@@ -1,0 +1,32 @@
+# Path-based PR labeling rules for HELIX-Origin-Dev/agents-ecosystem (actions/labeler v7)
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '**/*.md'
+          - 'book.toml'
+          - 'docs/**'
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+          - '.github/labeler.yml'
+          - '.github/dependabot.yml'
+
+area:catalog:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/**'
+          - 'adapters/**'
+          - 'packages/**'
+
+area:installer:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'scripts/**'
+
+area:config:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'manifest/**'
+          - 'adapters/*/manifest.json'
