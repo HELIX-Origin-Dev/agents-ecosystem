@@ -6,9 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
 ### Added
 
 - Added global GitHub Pages standards in `src/global/instructions/10-core-standards.md` and a dedicated on-demand skill `src/global/skills/github-pages-standards/SKILL.md` enforcing GitHub Actions deployment (`build_type: "workflow"`), HTTPS enforcement (`https_enforced: true`), and `HELIX-Origin-Dev` wildcard custom-domain (`*.helix-origin.club`) standards across all six supported agents.
+- Added global mdBook standards in `src/global/instructions/10-core-standards.md` and a dedicated on-demand skill `src/global/skills/mdbook-standards/SKILL.md` (with bundled `resources/custom.css`) standardizing `rust`/`navy` themes, `mdbook-mermaid`, cached GitHub Actions Pages builds, and responsive table/code-wrap/mobile CSS fixes across all six supported agents.
+- Added global HELIX Origin hub website standards in `src/global/instructions/10-core-standards.md` and a dedicated on-demand skill `src/global/skills/helix-hub-standards/SKILL.md` covering zero-build `HELIX-Origin-Dev.github.io` conventions, cache-busting import formats, `config.js` metadata, `256×256` repo icons, `1280×640` social previews, and `HELIX-Origin-Dev/.github` org profile synchronization across all six supported agents.
+- Added global GitHub organization profile repository standards in `src/global/instructions/10-core-standards.md` and a dedicated on-demand skill `src/global/skills/github-org-profile-standards/SKILL.md` covering `HELIX-Origin-Dev/.github` layout (`profile/README.md`, community health defaults, `discussions/seed.json`, and `validate.yml` checks) across all six supported agents.
+- Added repository social preview image (`.github/social-preview.png`).
 
 ### Fixed
 
