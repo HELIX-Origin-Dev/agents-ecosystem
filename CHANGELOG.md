@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Added global GitHub Pages standards in `src/global/instructions/10-core-standards.md` and a dedicated on-demand skill `src/global/skills/github-pages-standards/SKILL.md` enforcing GitHub Actions deployment (`build_type: "workflow"`), HTTPS enforcement (`https_enforced: true`), and `HELIX-Origin-Dev` wildcard custom-domain (`*.helix-origin.club`) standards across all six supported agents.
+
 ### Fixed
 
 - Enforced the canonical release-notes emoji mapping table directly inside `src/global/skills/release-notes/SKILL.md` and updated `.github/workflows/release.yml` to map changelog category headings and validate required heading emojis automatically.

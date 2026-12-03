@@ -41,8 +41,8 @@ flowchart LR
 
 `src/global/` contains strictly shared, agent-neutral assets:
 
-- `instructions/10-core-standards.md` — lean workspace, git safety, secret hygiene, and proportionate verification rules;
-- `skills/` — shared on-demand workflow skills (`documentation-standards`, `handoff-continuity`, `local-only-guardrails`, `release-notes`, `research-first`);
+- `instructions/10-core-standards.md` — lean workspace, git safety, secret hygiene, proportionate verification, and GitHub Pages rules;
+- `skills/` — shared on-demand workflow skills (`documentation-standards`, `github-pages-standards`, `handoff-continuity`, `local-only-guardrails`, `release-notes`, `research-first`);
 - `agents/`, `commands/`, `templates/`.
 
 Agent-specific configs, instructions, skills, commands, and plugins live under `adapters/<agent>/{global,local}/` (for example, `adapters/opencode/global/config/opencode.jsonc` and `adapters/opencode/global/plugins/dynamic-context-manager/`).

@@ -26,3 +26,10 @@ These rules apply across all projects and supported agents.
 - If a project already has `HANDOFF.md` or `.opencode/PROGRESS.md` and you are resuming or pausing multi-session work, read or update them concisely. Do not create or rewrite them unprompted for quick or single-turn tasks.
 - Keep each technical fact in one canonical document and link to it instead of duplicating.
 - Do not invent or assign release versions unless the user explicitly declares a release. Keep notes under `Unreleased` in `CHANGELOG.md` and use the `release-notes` skill when asked to prepare a release.
+
+## GitHub Pages Standards
+
+- Always configure GitHub Pages sites to deploy via GitHub Actions workflows (`build_type: "workflow"`), never legacy branch-based publishing (`legacy`).
+- Always enforce HTTPS (`https_enforced: true`) on GitHub Pages sites once the TLS certificate is provisioned/approved, and re-verify `build_type` and `https_enforced` after creating, migrating, or renaming a repository.
+- For `HELIX-Origin-Dev` repositories, a wildcard DNS/CDN record (`*.helix-origin.club`) automatically routes `<repo>.helix-origin.club` to GitHub Pages (and `www.helix-origin.club` for `HELIX-Origin-Dev.github.io`): keep Pages `cname` and repo `homepage` aligned and do not ask the user to create per-repo DNS `CNAME` records.
+- Use the `github-pages-standards` skill for GitHub Pages workflows, custom-domain/wildcard-DNS checks, and verification steps.
