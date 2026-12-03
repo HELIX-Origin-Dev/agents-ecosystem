@@ -21,13 +21,13 @@ Use this skill whenever editing `HELIX-Origin-Dev/.github`, updating default com
   - `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md` — default org-wide contribution, conduct, and support policies.
   - `PULL_REQUEST_TEMPLATE.md` — concise summary, verification checklist, and checks-run block.
   - `ISSUE_TEMPLATE/config.yml` (`blank_issues_enabled: false` + contact links for Discussions Hub, Live Portal, and `SECURITY.md`) plus `bug_report.yml` and `feature_request.yml`.
-- **Discussions seeder:**
-  - `discussions/seed.json` — JSON array of starter discussions with non-empty `categorySlug`, unique `title`, and `body` strings matching current flagship repositories and `https://<repo>.helix-origin.club/` links.
-  - `scripts/seed-discussions.mjs` — zero-dependency Node.js 20+ idempotent seeder.
-  - `.github/workflows/seed-discussions.yml` — manual `workflow_dispatch` workflow with `dry_run` input and `discussions: write`.
+- **Discussions seeder (upsert & deduplicate):**
+  - `discussions/seed.json` — JSON array of starter discussions with unique lowercase kebab-case `id`, `categorySlug`, `title`, optional `legacyTitles` (for seamless title renames), and `body` strings matching current flagship repositories and `https://<repo>.helix-origin.club/` links.
+  - `scripts/seed-discussions.mjs` — zero-dependency Node.js 20+ idempotent seeder that embeds an invisible `<!-- helix-seed-id: <id> -->` marker, matches existing discussions by seed ID or current/`legacyTitles`, updates title/body/category in-place (`updateDiscussion`), and deduplicates extras (`deleteDiscussion`, keeping the thread with the most comments, tie-broken by oldest `number`).
+  - `.github/workflows/seed-discussions.yml` — manual `workflow_dispatch` workflow with `dry_run` and `deduplicate` inputs and `discussions: write`.
 - **CI validation (`.github/workflows/validate.yml`):**
   - Runs on `push` to `main`, `pull_request`, and `workflow_dispatch` with `contents: read`.
-  - Validates `node --check scripts/seed-discussions.mjs`, `discussions/seed.json` schema & unique titles, and `0` broken relative Markdown links across the repository.
+  - Validates `node --check scripts/seed-discussions.mjs`, `discussions/seed.json` schema (`id`, `categorySlug`, `title`, `body`, `legacyTitles`) & uniqueness, and `0` broken relative Markdown links across the repository.
 
 ## Cross-repository sync triggers
 
